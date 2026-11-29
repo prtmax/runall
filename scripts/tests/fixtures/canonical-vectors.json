@@ -1,0 +1,1570 @@
+[
+  {
+    "kind": "catalog",
+    "input": {
+      "schemaVersion": "cosmos.native-catalog.v1",
+      "source": {
+        "repository": "prtmax/orion",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "flutterVersion": "3.47.2",
+        "lockDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "features": [
+        {
+          "key": "PERSONAL_CENTER",
+          "module": "personal_center",
+          "dependencies": [],
+          "presentations": [
+            {
+              "key": "MELLOW",
+              "package": "mellow_presentation",
+              "platforms": [
+                "ios",
+                "android"
+              ],
+              "requiredCapabilities": [],
+              "requiredNativePermissions": {
+                "android": [
+                  {
+                    "name": "android.permission.BLUETOOTH_SCAN",
+                    "usesPermissionFlags": [
+                      "neverForLocation"
+                    ]
+                  },
+                  {
+                    "name": "android.permission.BLUETOOTH",
+                    "maxSdkVersion": 30,
+                    "usesPermissionFlags": []
+                  }
+                ],
+                "iosUsage": [
+                  "NSPhotoLibraryUsageDescription",
+                  "NSBluetoothAlwaysUsageDescription"
+                ],
+                "iosEntitlements": [
+                  "com.apple.developer.networking.wifi-info"
+                ]
+              },
+              "resources": [],
+              "localizationMessageIds": []
+            },
+            {
+              "key": "BREEZE",
+              "package": "breeze_presentation",
+              "platforms": [
+                "ios",
+                "android"
+              ],
+              "requiredCapabilities": [],
+              "requiredNativePermissions": {
+                "android": [],
+                "iosUsage": [],
+                "iosEntitlements": []
+              },
+              "resources": [],
+              "localizationMessageIds": []
+            }
+          ]
+        },
+        {
+          "key": "HOME",
+          "module": "home",
+          "dependencies": [],
+          "presentations": [
+            {
+              "key": "MELLOW",
+              "package": "mellow_presentation",
+              "platforms": [
+                "ios",
+                "android"
+              ],
+              "requiredCapabilities": [],
+              "requiredNativePermissions": {
+                "android": [],
+                "iosUsage": [],
+                "iosEntitlements": []
+              },
+              "resources": [],
+              "localizationMessageIds": []
+            },
+            {
+              "key": "BREEZE",
+              "package": "breeze_presentation",
+              "platforms": [
+                "ios",
+                "android"
+              ],
+              "requiredCapabilities": [],
+              "requiredNativePermissions": {
+                "android": [],
+                "iosUsage": [],
+                "iosEntitlements": []
+              },
+              "resources": [],
+              "localizationMessageIds": []
+            }
+          ]
+        }
+      ]
+    },
+    "normalized": {
+      "schemaVersion": "cosmos.native-catalog.v1",
+      "source": {
+        "repository": "prtmax/orion",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "flutterVersion": "3.47.2",
+        "lockDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "features": [
+        {
+          "key": "HOME",
+          "module": "home",
+          "dependencies": [],
+          "presentations": [
+            {
+              "key": "BREEZE",
+              "package": "breeze_presentation",
+              "platforms": [
+                "android",
+                "ios"
+              ],
+              "requiredCapabilities": [],
+              "requiredNativePermissions": {
+                "android": [],
+                "iosUsage": [],
+                "iosEntitlements": []
+              },
+              "resources": [],
+              "localizationMessageIds": []
+            },
+            {
+              "key": "MELLOW",
+              "package": "mellow_presentation",
+              "platforms": [
+                "android",
+                "ios"
+              ],
+              "requiredCapabilities": [],
+              "requiredNativePermissions": {
+                "android": [],
+                "iosUsage": [],
+                "iosEntitlements": []
+              },
+              "resources": [],
+              "localizationMessageIds": []
+            }
+          ]
+        },
+        {
+          "key": "PERSONAL_CENTER",
+          "module": "personal_center",
+          "dependencies": [],
+          "presentations": [
+            {
+              "key": "BREEZE",
+              "package": "breeze_presentation",
+              "platforms": [
+                "android",
+                "ios"
+              ],
+              "requiredCapabilities": [],
+              "requiredNativePermissions": {
+                "android": [],
+                "iosUsage": [],
+                "iosEntitlements": []
+              },
+              "resources": [],
+              "localizationMessageIds": []
+            },
+            {
+              "key": "MELLOW",
+              "package": "mellow_presentation",
+              "platforms": [
+                "android",
+                "ios"
+              ],
+              "requiredCapabilities": [],
+              "requiredNativePermissions": {
+                "android": [
+                  {
+                    "name": "android.permission.BLUETOOTH",
+                    "maxSdkVersion": 30
+                  },
+                  {
+                    "name": "android.permission.BLUETOOTH_SCAN",
+                    "usesPermissionFlags": [
+                      "neverForLocation"
+                    ]
+                  }
+                ],
+                "iosUsage": [
+                  "NSBluetoothAlwaysUsageDescription",
+                  "NSPhotoLibraryUsageDescription"
+                ],
+                "iosEntitlements": [
+                  "com.apple.developer.networking.wifi-info"
+                ]
+              },
+              "resources": [],
+              "localizationMessageIds": []
+            }
+          ]
+        }
+      ]
+    },
+    "canonical": "{\"features\":[{\"dependencies\":[],\"key\":\"HOME\",\"module\":\"home\",\"presentations\":[{\"key\":\"BREEZE\",\"localizationMessageIds\":[],\"package\":\"breeze_presentation\",\"platforms\":[\"android\",\"ios\"],\"requiredCapabilities\":[],\"requiredNativePermissions\":{\"android\":[],\"iosEntitlements\":[],\"iosUsage\":[]},\"resources\":[]},{\"key\":\"MELLOW\",\"localizationMessageIds\":[],\"package\":\"mellow_presentation\",\"platforms\":[\"android\",\"ios\"],\"requiredCapabilities\":[],\"requiredNativePermissions\":{\"android\":[],\"iosEntitlements\":[],\"iosUsage\":[]},\"resources\":[]}]},{\"dependencies\":[],\"key\":\"PERSONAL_CENTER\",\"module\":\"personal_center\",\"presentations\":[{\"key\":\"BREEZE\",\"localizationMessageIds\":[],\"package\":\"breeze_presentation\",\"platforms\":[\"android\",\"ios\"],\"requiredCapabilities\":[],\"requiredNativePermissions\":{\"android\":[],\"iosEntitlements\":[],\"iosUsage\":[]},\"resources\":[]},{\"key\":\"MELLOW\",\"localizationMessageIds\":[],\"package\":\"mellow_presentation\",\"platforms\":[\"android\",\"ios\"],\"requiredCapabilities\":[],\"requiredNativePermissions\":{\"android\":[{\"maxSdkVersion\":30,\"name\":\"android.permission.BLUETOOTH\"},{\"name\":\"android.permission.BLUETOOTH_SCAN\",\"usesPermissionFlags\":[\"neverForLocation\"]}],\"iosEntitlements\":[\"com.apple.developer.networking.wifi-info\"],\"iosUsage\":[\"NSBluetoothAlwaysUsageDescription\",\"NSPhotoLibraryUsageDescription\"]},\"resources\":[]}]}],\"schemaVersion\":\"cosmos.native-catalog.v1\",\"source\":{\"commit\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"flutterVersion\":\"3.47.2\",\"lockDigest\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"repository\":\"prtmax/orion\"}}",
+    "digest": "73ed0bf9c5cadeb6cbef25d177539e6261fbb5d51acd99b9c13c3b58c7572df2"
+  },
+  {
+    "kind": "build",
+    "input": {
+      "schemaVersion": "cosmos.native-build.v1",
+      "tenantId": "100",
+      "appId": "200",
+      "source": {
+        "catalogId": "300",
+        "catalogDigest": "c639fabade1b55316a23dbe4d58fcc6bca45d06cf93c0c01496c4c10c4a62a0d",
+        "repository": "prtmax/orion",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "flutterVersion": "3.47.2",
+        "lockDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "app": {
+        "applicationId": "com.example.native",
+        "bundleId": "com.example.native",
+        "displayName": "Native Demo",
+        "versionName": "1.0.0",
+        "versionCode": 1
+      },
+      "environment": {
+        "name": "test",
+        "releaseChannel": "dev",
+        "mercuryBaseUrl": "https://api.example.test",
+        "runtimeBaseUrl": "https://api.example.test/api/v1/runtime",
+        "endpoints": [
+          {
+            "name": "support",
+            "url": "https://support.example.test"
+          },
+          {
+            "name": "api",
+            "url": "https://api.example.test"
+          }
+        ]
+      },
+      "features": [
+        {
+          "featureKey": "PERSONAL_CENTER",
+          "presentationKey": "BREEZE"
+        },
+        {
+          "featureKey": "HOME",
+          "presentationKey": "MELLOW"
+        }
+      ],
+      "resources": [],
+      "nativePermissions": {
+        "revision": 0,
+        "defaultLocale": "en",
+        "android": [
+          {
+            "name": "android.permission.INTERNET"
+          }
+        ],
+        "iosUsage": [],
+        "iosEntitlements": []
+      },
+      "signing": {
+        "profileRef": "signing-profile:400"
+      },
+      "surfaces": [
+        {
+          "key": "APP_BAR",
+          "items": [
+            {
+              "featureKey": "HOME",
+              "label": "Home"
+            },
+            {
+              "featureKey": "PERSONAL_CENTER",
+              "label": "Profile"
+            }
+          ]
+        }
+      ],
+      "themes": [
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "default",
+          "tokens": {
+            "radius": 4.5,
+            "scale": 1e-7,
+            "label": "😀"
+          }
+        },
+        {
+          "familyKey": "BREEZE",
+          "themeKey": "default",
+          "tokens": {}
+        }
+      ]
+    },
+    "normalized": {
+      "schemaVersion": "cosmos.native-build.v1",
+      "tenantId": "100",
+      "appId": "200",
+      "source": {
+        "catalogId": "300",
+        "catalogDigest": "c639fabade1b55316a23dbe4d58fcc6bca45d06cf93c0c01496c4c10c4a62a0d",
+        "repository": "prtmax/orion",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "flutterVersion": "3.47.2",
+        "lockDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "app": {
+        "applicationId": "com.example.native",
+        "bundleId": "com.example.native",
+        "displayName": "Native Demo",
+        "versionName": "1.0.0",
+        "versionCode": 1
+      },
+      "environment": {
+        "name": "test",
+        "releaseChannel": "dev",
+        "mercuryBaseUrl": "https://api.example.test",
+        "runtimeBaseUrl": "https://api.example.test/api/v1/runtime",
+        "endpoints": [
+          {
+            "name": "api",
+            "url": "https://api.example.test"
+          },
+          {
+            "name": "support",
+            "url": "https://support.example.test"
+          }
+        ]
+      },
+      "features": [
+        {
+          "featureKey": "HOME",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "PERSONAL_CENTER",
+          "presentationKey": "BREEZE"
+        }
+      ],
+      "resources": [],
+      "nativePermissions": {
+        "revision": 0,
+        "defaultLocale": "en",
+        "android": [
+          {
+            "name": "android.permission.INTERNET"
+          }
+        ],
+        "iosUsage": [],
+        "iosEntitlements": []
+      },
+      "signing": {
+        "profileRef": "signing-profile:400"
+      },
+      "surfaces": [
+        {
+          "key": "APP_BAR",
+          "items": [
+            {
+              "featureKey": "HOME",
+              "label": "Home"
+            },
+            {
+              "featureKey": "PERSONAL_CENTER",
+              "label": "Profile"
+            }
+          ]
+        }
+      ],
+      "themes": [
+        {
+          "familyKey": "BREEZE",
+          "themeKey": "default",
+          "tokens": {}
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "default",
+          "tokens": {
+            "radius": 4.5,
+            "scale": 1e-7,
+            "label": "😀"
+          }
+        }
+      ]
+    },
+    "canonical": "{\"app\":{\"applicationId\":\"com.example.native\",\"bundleId\":\"com.example.native\",\"displayName\":\"Native Demo\",\"versionCode\":1,\"versionName\":\"1.0.0\"},\"appId\":\"200\",\"environment\":{\"endpoints\":[{\"name\":\"api\",\"url\":\"https://api.example.test\"},{\"name\":\"support\",\"url\":\"https://support.example.test\"}],\"mercuryBaseUrl\":\"https://api.example.test\",\"name\":\"test\",\"releaseChannel\":\"dev\",\"runtimeBaseUrl\":\"https://api.example.test/api/v1/runtime\"},\"features\":[{\"featureKey\":\"HOME\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"PERSONAL_CENTER\",\"presentationKey\":\"BREEZE\"}],\"nativePermissions\":{\"android\":[{\"name\":\"android.permission.INTERNET\"}],\"defaultLocale\":\"en\",\"iosEntitlements\":[],\"iosUsage\":[],\"revision\":0},\"resources\":[],\"schemaVersion\":\"cosmos.native-build.v1\",\"signing\":{\"profileRef\":\"signing-profile:400\"},\"source\":{\"catalogDigest\":\"c639fabade1b55316a23dbe4d58fcc6bca45d06cf93c0c01496c4c10c4a62a0d\",\"catalogId\":\"300\",\"commit\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"flutterVersion\":\"3.47.2\",\"lockDigest\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"repository\":\"prtmax/orion\"},\"surfaces\":[{\"items\":[{\"featureKey\":\"HOME\",\"label\":\"Home\"},{\"featureKey\":\"PERSONAL_CENTER\",\"label\":\"Profile\"}],\"key\":\"APP_BAR\"}],\"tenantId\":\"100\",\"themes\":[{\"familyKey\":\"BREEZE\",\"themeKey\":\"default\",\"tokens\":{}},{\"familyKey\":\"MELLOW\",\"themeKey\":\"default\",\"tokens\":{\"label\":\"😀\",\"radius\":4.5,\"scale\":1e-7}}]}",
+    "digest": "741ba70200fc1b408b79f59312173e23a1fec3ea3f0f95c93182d904bf681774"
+  },
+  {
+    "kind": "build-v2",
+    "input": {
+      "schemaVersion": "cosmos.native-build.v2",
+      "tenantId": "1",
+      "appId": "2",
+      "features": [
+        {
+          "featureKey": "HOME",
+          "presentationKey": "MELLOW"
+        }
+      ],
+      "themes": [
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "HOME"
+        }
+      ],
+      "appearance": {
+        "version": "app-appearance.v1",
+        "defaultStyleKey": "MELLOW",
+        "styles": [
+          {
+            "styleKey": "MELLOW",
+            "name": "Mellow",
+            "defaultThemeRef": "1",
+            "features": [
+              {
+                "featureKey": "HOME",
+                "presentationKey": "MELLOW"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "MELLOW",
+                "themeKey": "blue",
+                "name": "Blue",
+                "tokens": {
+                  "colors.primary": "#0000ff"
+                },
+                "themeRef": "1",
+                "revision": 1,
+                "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f"
+              }
+            ]
+          },
+          {
+            "styleKey": "BREEZE",
+            "name": "Breeze",
+            "defaultThemeRef": "2",
+            "features": [
+              {
+                "featureKey": "HOME",
+                "presentationKey": "BREEZE"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "BREEZE",
+                "themeKey": "red",
+                "name": "Red",
+                "tokens": {
+                  "colors.primary": "#ff0000"
+                },
+                "themeRef": "2",
+                "revision": 1,
+                "digest": "e5ed497ad5eb76863950c21a87417a58a7116293903206a906de80a73ced7663"
+              }
+            ]
+          }
+        ]
+      },
+      "resources": [],
+      "source": {
+        "catalogId": "3",
+        "catalogDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "repository": "prtmax/orion",
+        "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "flutterVersion": "3",
+        "lockDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "app": {
+        "applicationId": "x",
+        "bundleId": "x",
+        "displayName": "X",
+        "versionName": "1",
+        "versionCode": 1
+      },
+      "environment": {
+        "name": "staging",
+        "releaseChannel": "canary",
+        "mercuryBaseUrl": "https://m.example",
+        "runtimeBaseUrl": "https://r.example",
+        "endpoints": []
+      },
+      "nativePermissions": {
+        "revision": 1,
+        "defaultLocale": "en",
+        "android": [],
+        "iosUsage": [],
+        "iosEntitlements": []
+      },
+      "signing": {
+        "profileRef": "p"
+      },
+      "surfaces": []
+    },
+    "normalized": {
+      "schemaVersion": "cosmos.native-build.v2",
+      "tenantId": "1",
+      "appId": "2",
+      "features": [
+        {
+          "featureKey": "HOME",
+          "presentationKey": "MELLOW"
+        }
+      ],
+      "themes": [
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "HOME"
+        }
+      ],
+      "appearance": {
+        "version": "app-appearance.v1",
+        "defaultStyleKey": "MELLOW",
+        "styles": [
+          {
+            "styleKey": "BREEZE",
+            "name": "Breeze",
+            "defaultThemeRef": "2",
+            "features": [
+              {
+                "featureKey": "HOME",
+                "presentationKey": "BREEZE"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "BREEZE",
+                "themeKey": "red",
+                "name": "Red",
+                "tokens": {
+                  "colors.primary": "#ff0000"
+                },
+                "themeRef": "2",
+                "revision": 1,
+                "digest": "e5ed497ad5eb76863950c21a87417a58a7116293903206a906de80a73ced7663"
+              }
+            ]
+          },
+          {
+            "styleKey": "MELLOW",
+            "name": "Mellow",
+            "defaultThemeRef": "1",
+            "features": [
+              {
+                "featureKey": "HOME",
+                "presentationKey": "MELLOW"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "MELLOW",
+                "themeKey": "blue",
+                "name": "Blue",
+                "tokens": {
+                  "colors.primary": "#0000ff"
+                },
+                "themeRef": "1",
+                "revision": 1,
+                "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f"
+              }
+            ]
+          }
+        ]
+      },
+      "resources": [],
+      "source": {
+        "catalogId": "3",
+        "catalogDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "repository": "prtmax/orion",
+        "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "flutterVersion": "3",
+        "lockDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "app": {
+        "applicationId": "x",
+        "bundleId": "x",
+        "displayName": "X",
+        "versionName": "1",
+        "versionCode": 1
+      },
+      "environment": {
+        "name": "staging",
+        "releaseChannel": "canary",
+        "mercuryBaseUrl": "https://m.example",
+        "runtimeBaseUrl": "https://r.example",
+        "endpoints": []
+      },
+      "nativePermissions": {
+        "revision": 1,
+        "defaultLocale": "en",
+        "android": [],
+        "iosUsage": [],
+        "iosEntitlements": []
+      },
+      "signing": {
+        "profileRef": "p"
+      },
+      "surfaces": []
+    },
+    "canonical": "{\"app\":{\"applicationId\":\"x\",\"bundleId\":\"x\",\"displayName\":\"X\",\"versionCode\":1,\"versionName\":\"1\"},\"appId\":\"2\",\"appearance\":{\"defaultStyleKey\":\"MELLOW\",\"styles\":[{\"defaultThemeRef\":\"2\",\"features\":[{\"featureKey\":\"HOME\",\"presentationKey\":\"BREEZE\"}],\"name\":\"Breeze\",\"styleKey\":\"BREEZE\",\"themes\":[{\"digest\":\"e5ed497ad5eb76863950c21a87417a58a7116293903206a906de80a73ced7663\",\"familyKey\":\"BREEZE\",\"name\":\"Red\",\"revision\":1,\"themeKey\":\"red\",\"themeRef\":\"2\",\"tokens\":{\"colors.primary\":\"#ff0000\"}}]},{\"defaultThemeRef\":\"1\",\"features\":[{\"featureKey\":\"HOME\",\"presentationKey\":\"MELLOW\"}],\"name\":\"Mellow\",\"styleKey\":\"MELLOW\",\"themes\":[{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}}]}],\"version\":\"app-appearance.v1\"},\"environment\":{\"endpoints\":[],\"mercuryBaseUrl\":\"https://m.example\",\"name\":\"staging\",\"releaseChannel\":\"canary\",\"runtimeBaseUrl\":\"https://r.example\"},\"features\":[{\"featureKey\":\"HOME\",\"presentationKey\":\"MELLOW\"}],\"nativePermissions\":{\"android\":[],\"defaultLocale\":\"en\",\"iosEntitlements\":[],\"iosUsage\":[],\"revision\":1},\"resources\":[],\"schemaVersion\":\"cosmos.native-build.v2\",\"signing\":{\"profileRef\":\"p\"},\"source\":{\"catalogDigest\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"catalogId\":\"3\",\"commit\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"flutterVersion\":\"3\",\"lockDigest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"repository\":\"prtmax/orion\"},\"surfaces\":[],\"tenantId\":\"1\",\"themes\":[{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"featureKey\":\"HOME\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}}]}",
+    "digest": "f532e831677c4767c27b5d2df9bcc346f1bdada319c9fe2a5d5c632102563833"
+  },
+  {
+    "kind": "build-v3",
+    "input": {
+      "schemaVersion": "cosmos.native-build.v3",
+      "tenantId": "1",
+      "appId": "2",
+      "features": [
+        {
+          "featureKey": "HOME",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "APP_BAR",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "IMAGE_PRINT",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "PERSONAL_CENTER",
+          "presentationKey": "MELLOW"
+        }
+      ],
+      "themes": [
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "HOME"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "APP_BAR"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "IMAGE_PRINT"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "PERSONAL_CENTER"
+        }
+      ],
+      "appearance": {
+        "version": "app-appearance.v1",
+        "defaultStyleKey": "MELLOW",
+        "styles": [
+          {
+            "styleKey": "MELLOW",
+            "name": "Mellow",
+            "defaultThemeRef": "1",
+            "features": [
+              {
+                "featureKey": "HOME",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "APP_BAR",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "IMAGE_PRINT",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "PERSONAL_CENTER",
+                "presentationKey": "MELLOW"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "MELLOW",
+                "themeKey": "blue",
+                "name": "Blue",
+                "tokens": {
+                  "colors.primary": "#0000ff"
+                },
+                "themeRef": "1",
+                "revision": 1,
+                "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f"
+              }
+            ]
+          },
+          {
+            "styleKey": "BREEZE",
+            "name": "Breeze",
+            "defaultThemeRef": "2",
+            "features": [
+              {
+                "featureKey": "HOME",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "APP_BAR",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "IMAGE_PRINT",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "PERSONAL_CENTER",
+                "presentationKey": "BREEZE"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "BREEZE",
+                "themeKey": "red",
+                "name": "Red",
+                "tokens": {
+                  "colors.primary": "#ff0000"
+                },
+                "themeRef": "2",
+                "revision": 1,
+                "digest": "e5ed497ad5eb76863950c21a87417a58a7116293903206a906de80a73ced7663"
+              }
+            ]
+          }
+        ]
+      },
+      "resources": [],
+      "source": {
+        "catalogId": "3",
+        "catalogDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "repository": "prtmax/orion",
+        "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "flutterVersion": "3",
+        "lockDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "app": {
+        "applicationId": "x",
+        "bundleId": "x",
+        "displayName": "X",
+        "versionName": "1",
+        "versionCode": 1
+      },
+      "environment": {
+        "name": "staging",
+        "releaseChannel": "canary",
+        "mercuryBaseUrl": "https://m.example",
+        "runtimeBaseUrl": "https://r.example",
+        "endpoints": []
+      },
+      "nativePermissions": {
+        "revision": 1,
+        "defaultLocale": "en",
+        "android": [],
+        "iosUsage": [],
+        "iosEntitlements": []
+      },
+      "signing": {
+        "profileRef": "p"
+      },
+      "surfaces": [
+        {
+          "key": "APP_BAR",
+          "revision": 2,
+          "items": [
+            {
+              "featureKey": "HOME",
+              "label": "Home"
+            },
+            {
+              "featureKey": "PERSONAL_CENTER",
+              "label": "Me"
+            }
+          ]
+        },
+        {
+          "key": "PERSONAL_CENTER",
+          "revision": 3,
+          "items": [
+            {
+              "featureKey": "IMAGE_PRINT",
+              "label": "写真"
+            }
+          ]
+        }
+      ],
+      "homeSeed": {
+        "configured": true,
+        "revision": 4,
+        "items": [
+          {
+            "entryKey": "image-cut",
+            "tier": "secondary",
+            "sortOrder": 1000000100,
+            "label": "裁切 🖨",
+            "featureKey": "IMAGE_PRINT",
+            "modeTag": "cut"
+          },
+          {
+            "entryKey": "scan-print",
+            "tier": "primary",
+            "sortOrder": 1000000100,
+            "label": ""
+          },
+          {
+            "entryKey": "image-print",
+            "tier": "primary",
+            "sortOrder": 1000000099,
+            "label": "Photos",
+            "featureKey": "IMAGE_PRINT"
+          }
+        ]
+      }
+    },
+    "normalized": {
+      "schemaVersion": "cosmos.native-build.v3",
+      "tenantId": "1",
+      "appId": "2",
+      "features": [
+        {
+          "featureKey": "APP_BAR",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "HOME",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "IMAGE_PRINT",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "PERSONAL_CENTER",
+          "presentationKey": "MELLOW"
+        }
+      ],
+      "themes": [
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "APP_BAR"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "HOME"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "IMAGE_PRINT"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "PERSONAL_CENTER"
+        }
+      ],
+      "appearance": {
+        "version": "app-appearance.v1",
+        "defaultStyleKey": "MELLOW",
+        "styles": [
+          {
+            "styleKey": "BREEZE",
+            "name": "Breeze",
+            "defaultThemeRef": "2",
+            "features": [
+              {
+                "featureKey": "APP_BAR",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "HOME",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "IMAGE_PRINT",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "PERSONAL_CENTER",
+                "presentationKey": "BREEZE"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "BREEZE",
+                "themeKey": "red",
+                "name": "Red",
+                "tokens": {
+                  "colors.primary": "#ff0000"
+                },
+                "themeRef": "2",
+                "revision": 1,
+                "digest": "e5ed497ad5eb76863950c21a87417a58a7116293903206a906de80a73ced7663"
+              }
+            ]
+          },
+          {
+            "styleKey": "MELLOW",
+            "name": "Mellow",
+            "defaultThemeRef": "1",
+            "features": [
+              {
+                "featureKey": "APP_BAR",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "HOME",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "IMAGE_PRINT",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "PERSONAL_CENTER",
+                "presentationKey": "MELLOW"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "MELLOW",
+                "themeKey": "blue",
+                "name": "Blue",
+                "tokens": {
+                  "colors.primary": "#0000ff"
+                },
+                "themeRef": "1",
+                "revision": 1,
+                "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f"
+              }
+            ]
+          }
+        ]
+      },
+      "resources": [],
+      "source": {
+        "catalogId": "3",
+        "catalogDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "repository": "prtmax/orion",
+        "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "flutterVersion": "3",
+        "lockDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "app": {
+        "applicationId": "x",
+        "bundleId": "x",
+        "displayName": "X",
+        "versionName": "1",
+        "versionCode": 1
+      },
+      "environment": {
+        "name": "staging",
+        "releaseChannel": "canary",
+        "mercuryBaseUrl": "https://m.example",
+        "runtimeBaseUrl": "https://r.example",
+        "endpoints": []
+      },
+      "nativePermissions": {
+        "revision": 1,
+        "defaultLocale": "en",
+        "android": [],
+        "iosUsage": [],
+        "iosEntitlements": []
+      },
+      "signing": {
+        "profileRef": "p"
+      },
+      "surfaces": [
+        {
+          "key": "APP_BAR",
+          "revision": 2,
+          "items": [
+            {
+              "featureKey": "HOME",
+              "label": "Home"
+            },
+            {
+              "featureKey": "PERSONAL_CENTER",
+              "label": "Me"
+            }
+          ]
+        },
+        {
+          "key": "PERSONAL_CENTER",
+          "revision": 3,
+          "items": [
+            {
+              "featureKey": "IMAGE_PRINT",
+              "label": "写真"
+            }
+          ]
+        }
+      ],
+      "homeSeed": {
+        "configured": true,
+        "revision": 4,
+        "items": [
+          {
+            "entryKey": "image-cut",
+            "tier": "secondary",
+            "sortOrder": 1000000100,
+            "label": "裁切 🖨",
+            "featureKey": "IMAGE_PRINT",
+            "modeTag": "cut"
+          },
+          {
+            "entryKey": "scan-print",
+            "tier": "primary",
+            "sortOrder": 1000000100,
+            "label": ""
+          },
+          {
+            "entryKey": "image-print",
+            "tier": "primary",
+            "sortOrder": 1000000099,
+            "label": "Photos",
+            "featureKey": "IMAGE_PRINT"
+          }
+        ]
+      }
+    },
+    "canonical": "{\"app\":{\"applicationId\":\"x\",\"bundleId\":\"x\",\"displayName\":\"X\",\"versionCode\":1,\"versionName\":\"1\"},\"appId\":\"2\",\"appearance\":{\"defaultStyleKey\":\"MELLOW\",\"styles\":[{\"defaultThemeRef\":\"2\",\"features\":[{\"featureKey\":\"APP_BAR\",\"presentationKey\":\"BREEZE\"},{\"featureKey\":\"HOME\",\"presentationKey\":\"BREEZE\"},{\"featureKey\":\"IMAGE_PRINT\",\"presentationKey\":\"BREEZE\"},{\"featureKey\":\"PERSONAL_CENTER\",\"presentationKey\":\"BREEZE\"}],\"name\":\"Breeze\",\"styleKey\":\"BREEZE\",\"themes\":[{\"digest\":\"e5ed497ad5eb76863950c21a87417a58a7116293903206a906de80a73ced7663\",\"familyKey\":\"BREEZE\",\"name\":\"Red\",\"revision\":1,\"themeKey\":\"red\",\"themeRef\":\"2\",\"tokens\":{\"colors.primary\":\"#ff0000\"}}]},{\"defaultThemeRef\":\"1\",\"features\":[{\"featureKey\":\"APP_BAR\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"HOME\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"IMAGE_PRINT\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"PERSONAL_CENTER\",\"presentationKey\":\"MELLOW\"}],\"name\":\"Mellow\",\"styleKey\":\"MELLOW\",\"themes\":[{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}}]}],\"version\":\"app-appearance.v1\"},\"environment\":{\"endpoints\":[],\"mercuryBaseUrl\":\"https://m.example\",\"name\":\"staging\",\"releaseChannel\":\"canary\",\"runtimeBaseUrl\":\"https://r.example\"},\"features\":[{\"featureKey\":\"APP_BAR\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"HOME\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"IMAGE_PRINT\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"PERSONAL_CENTER\",\"presentationKey\":\"MELLOW\"}],\"homeSeed\":{\"configured\":true,\"items\":[{\"entryKey\":\"image-cut\",\"featureKey\":\"IMAGE_PRINT\",\"label\":\"裁切 🖨\",\"modeTag\":\"cut\",\"sortOrder\":1000000100,\"tier\":\"secondary\"},{\"entryKey\":\"scan-print\",\"label\":\"\",\"sortOrder\":1000000100,\"tier\":\"primary\"},{\"entryKey\":\"image-print\",\"featureKey\":\"IMAGE_PRINT\",\"label\":\"Photos\",\"sortOrder\":1000000099,\"tier\":\"primary\"}],\"revision\":4},\"nativePermissions\":{\"android\":[],\"defaultLocale\":\"en\",\"iosEntitlements\":[],\"iosUsage\":[],\"revision\":1},\"resources\":[],\"schemaVersion\":\"cosmos.native-build.v3\",\"signing\":{\"profileRef\":\"p\"},\"source\":{\"catalogDigest\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"catalogId\":\"3\",\"commit\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"flutterVersion\":\"3\",\"lockDigest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"repository\":\"prtmax/orion\"},\"surfaces\":[{\"items\":[{\"featureKey\":\"HOME\",\"label\":\"Home\"},{\"featureKey\":\"PERSONAL_CENTER\",\"label\":\"Me\"}],\"key\":\"APP_BAR\",\"revision\":2},{\"items\":[{\"featureKey\":\"IMAGE_PRINT\",\"label\":\"写真\"}],\"key\":\"PERSONAL_CENTER\",\"revision\":3}],\"tenantId\":\"1\",\"themes\":[{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"featureKey\":\"APP_BAR\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}},{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"featureKey\":\"HOME\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}},{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"featureKey\":\"IMAGE_PRINT\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}},{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"featureKey\":\"PERSONAL_CENTER\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}}]}",
+    "digest": "4cd4a3fe94cc34d06b1ec7801a15683e9a4714a76346ce9fc5d992deba94e2fc",
+    "spec": {
+      "configRevision": 7,
+      "platform": "android",
+      "targets": [
+        "apk"
+      ],
+      "artifactPrefix": "native-builds/1/2/android",
+      "specDigest": "27d9676aa75fe2e0a132eae34044fe20a26a9b15e280e1cf5af4e27fdd6a28de"
+    }
+  },
+  {
+    "kind": "build-v3-unconfigured",
+    "input": {
+      "schemaVersion": "cosmos.native-build.v3",
+      "tenantId": "1",
+      "appId": "2",
+      "features": [
+        {
+          "featureKey": "HOME",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "APP_BAR",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "IMAGE_PRINT",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "PERSONAL_CENTER",
+          "presentationKey": "MELLOW"
+        }
+      ],
+      "themes": [
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "HOME"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "APP_BAR"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "IMAGE_PRINT"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "PERSONAL_CENTER"
+        }
+      ],
+      "appearance": {
+        "version": "app-appearance.v1",
+        "defaultStyleKey": "MELLOW",
+        "styles": [
+          {
+            "styleKey": "MELLOW",
+            "name": "Mellow",
+            "defaultThemeRef": "1",
+            "features": [
+              {
+                "featureKey": "HOME",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "APP_BAR",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "IMAGE_PRINT",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "PERSONAL_CENTER",
+                "presentationKey": "MELLOW"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "MELLOW",
+                "themeKey": "blue",
+                "name": "Blue",
+                "tokens": {
+                  "colors.primary": "#0000ff"
+                },
+                "themeRef": "1",
+                "revision": 1,
+                "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f"
+              }
+            ]
+          },
+          {
+            "styleKey": "BREEZE",
+            "name": "Breeze",
+            "defaultThemeRef": "2",
+            "features": [
+              {
+                "featureKey": "HOME",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "APP_BAR",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "IMAGE_PRINT",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "PERSONAL_CENTER",
+                "presentationKey": "BREEZE"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "BREEZE",
+                "themeKey": "red",
+                "name": "Red",
+                "tokens": {
+                  "colors.primary": "#ff0000"
+                },
+                "themeRef": "2",
+                "revision": 1,
+                "digest": "e5ed497ad5eb76863950c21a87417a58a7116293903206a906de80a73ced7663"
+              }
+            ]
+          }
+        ]
+      },
+      "resources": [],
+      "source": {
+        "catalogId": "3",
+        "catalogDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "repository": "prtmax/orion",
+        "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "flutterVersion": "3",
+        "lockDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "app": {
+        "applicationId": "x",
+        "bundleId": "x",
+        "displayName": "X",
+        "versionName": "1",
+        "versionCode": 1
+      },
+      "environment": {
+        "name": "staging",
+        "releaseChannel": "canary",
+        "mercuryBaseUrl": "https://m.example",
+        "runtimeBaseUrl": "https://r.example",
+        "endpoints": []
+      },
+      "nativePermissions": {
+        "revision": 1,
+        "defaultLocale": "en",
+        "android": [],
+        "iosUsage": [],
+        "iosEntitlements": []
+      },
+      "signing": {
+        "profileRef": "p"
+      },
+      "surfaces": [
+        {
+          "key": "APP_BAR",
+          "revision": 2,
+          "items": [
+            {
+              "featureKey": "HOME",
+              "label": "Home"
+            },
+            {
+              "featureKey": "PERSONAL_CENTER",
+              "label": "Me"
+            }
+          ]
+        },
+        {
+          "key": "PERSONAL_CENTER",
+          "revision": 3,
+          "items": [
+            {
+              "featureKey": "IMAGE_PRINT",
+              "label": "写真"
+            }
+          ]
+        }
+      ],
+      "homeSeed": {
+        "configured": false,
+        "revision": 0,
+        "items": []
+      }
+    },
+    "normalized": {
+      "schemaVersion": "cosmos.native-build.v3",
+      "tenantId": "1",
+      "appId": "2",
+      "features": [
+        {
+          "featureKey": "APP_BAR",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "HOME",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "IMAGE_PRINT",
+          "presentationKey": "MELLOW"
+        },
+        {
+          "featureKey": "PERSONAL_CENTER",
+          "presentationKey": "MELLOW"
+        }
+      ],
+      "themes": [
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "APP_BAR"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "HOME"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "IMAGE_PRINT"
+        },
+        {
+          "familyKey": "MELLOW",
+          "themeKey": "blue",
+          "name": "Blue",
+          "tokens": {
+            "colors.primary": "#0000ff"
+          },
+          "themeRef": "1",
+          "revision": 1,
+          "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+          "featureKey": "PERSONAL_CENTER"
+        }
+      ],
+      "appearance": {
+        "version": "app-appearance.v1",
+        "defaultStyleKey": "MELLOW",
+        "styles": [
+          {
+            "styleKey": "BREEZE",
+            "name": "Breeze",
+            "defaultThemeRef": "2",
+            "features": [
+              {
+                "featureKey": "APP_BAR",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "HOME",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "IMAGE_PRINT",
+                "presentationKey": "BREEZE"
+              },
+              {
+                "featureKey": "PERSONAL_CENTER",
+                "presentationKey": "BREEZE"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "BREEZE",
+                "themeKey": "red",
+                "name": "Red",
+                "tokens": {
+                  "colors.primary": "#ff0000"
+                },
+                "themeRef": "2",
+                "revision": 1,
+                "digest": "e5ed497ad5eb76863950c21a87417a58a7116293903206a906de80a73ced7663"
+              }
+            ]
+          },
+          {
+            "styleKey": "MELLOW",
+            "name": "Mellow",
+            "defaultThemeRef": "1",
+            "features": [
+              {
+                "featureKey": "APP_BAR",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "HOME",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "IMAGE_PRINT",
+                "presentationKey": "MELLOW"
+              },
+              {
+                "featureKey": "PERSONAL_CENTER",
+                "presentationKey": "MELLOW"
+              }
+            ],
+            "themes": [
+              {
+                "familyKey": "MELLOW",
+                "themeKey": "blue",
+                "name": "Blue",
+                "tokens": {
+                  "colors.primary": "#0000ff"
+                },
+                "themeRef": "1",
+                "revision": 1,
+                "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f"
+              }
+            ]
+          }
+        ]
+      },
+      "resources": [],
+      "source": {
+        "catalogId": "3",
+        "catalogDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "repository": "prtmax/orion",
+        "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "flutterVersion": "3",
+        "lockDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "app": {
+        "applicationId": "x",
+        "bundleId": "x",
+        "displayName": "X",
+        "versionName": "1",
+        "versionCode": 1
+      },
+      "environment": {
+        "name": "staging",
+        "releaseChannel": "canary",
+        "mercuryBaseUrl": "https://m.example",
+        "runtimeBaseUrl": "https://r.example",
+        "endpoints": []
+      },
+      "nativePermissions": {
+        "revision": 1,
+        "defaultLocale": "en",
+        "android": [],
+        "iosUsage": [],
+        "iosEntitlements": []
+      },
+      "signing": {
+        "profileRef": "p"
+      },
+      "surfaces": [
+        {
+          "key": "APP_BAR",
+          "revision": 2,
+          "items": [
+            {
+              "featureKey": "HOME",
+              "label": "Home"
+            },
+            {
+              "featureKey": "PERSONAL_CENTER",
+              "label": "Me"
+            }
+          ]
+        },
+        {
+          "key": "PERSONAL_CENTER",
+          "revision": 3,
+          "items": [
+            {
+              "featureKey": "IMAGE_PRINT",
+              "label": "写真"
+            }
+          ]
+        }
+      ],
+      "homeSeed": {
+        "configured": false,
+        "revision": 0,
+        "items": []
+      }
+    },
+    "canonical": "{\"app\":{\"applicationId\":\"x\",\"bundleId\":\"x\",\"displayName\":\"X\",\"versionCode\":1,\"versionName\":\"1\"},\"appId\":\"2\",\"appearance\":{\"defaultStyleKey\":\"MELLOW\",\"styles\":[{\"defaultThemeRef\":\"2\",\"features\":[{\"featureKey\":\"APP_BAR\",\"presentationKey\":\"BREEZE\"},{\"featureKey\":\"HOME\",\"presentationKey\":\"BREEZE\"},{\"featureKey\":\"IMAGE_PRINT\",\"presentationKey\":\"BREEZE\"},{\"featureKey\":\"PERSONAL_CENTER\",\"presentationKey\":\"BREEZE\"}],\"name\":\"Breeze\",\"styleKey\":\"BREEZE\",\"themes\":[{\"digest\":\"e5ed497ad5eb76863950c21a87417a58a7116293903206a906de80a73ced7663\",\"familyKey\":\"BREEZE\",\"name\":\"Red\",\"revision\":1,\"themeKey\":\"red\",\"themeRef\":\"2\",\"tokens\":{\"colors.primary\":\"#ff0000\"}}]},{\"defaultThemeRef\":\"1\",\"features\":[{\"featureKey\":\"APP_BAR\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"HOME\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"IMAGE_PRINT\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"PERSONAL_CENTER\",\"presentationKey\":\"MELLOW\"}],\"name\":\"Mellow\",\"styleKey\":\"MELLOW\",\"themes\":[{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}}]}],\"version\":\"app-appearance.v1\"},\"environment\":{\"endpoints\":[],\"mercuryBaseUrl\":\"https://m.example\",\"name\":\"staging\",\"releaseChannel\":\"canary\",\"runtimeBaseUrl\":\"https://r.example\"},\"features\":[{\"featureKey\":\"APP_BAR\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"HOME\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"IMAGE_PRINT\",\"presentationKey\":\"MELLOW\"},{\"featureKey\":\"PERSONAL_CENTER\",\"presentationKey\":\"MELLOW\"}],\"homeSeed\":{\"configured\":false,\"items\":[],\"revision\":0},\"nativePermissions\":{\"android\":[],\"defaultLocale\":\"en\",\"iosEntitlements\":[],\"iosUsage\":[],\"revision\":1},\"resources\":[],\"schemaVersion\":\"cosmos.native-build.v3\",\"signing\":{\"profileRef\":\"p\"},\"source\":{\"catalogDigest\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"catalogId\":\"3\",\"commit\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"flutterVersion\":\"3\",\"lockDigest\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"repository\":\"prtmax/orion\"},\"surfaces\":[{\"items\":[{\"featureKey\":\"HOME\",\"label\":\"Home\"},{\"featureKey\":\"PERSONAL_CENTER\",\"label\":\"Me\"}],\"key\":\"APP_BAR\",\"revision\":2},{\"items\":[{\"featureKey\":\"IMAGE_PRINT\",\"label\":\"写真\"}],\"key\":\"PERSONAL_CENTER\",\"revision\":3}],\"tenantId\":\"1\",\"themes\":[{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"featureKey\":\"APP_BAR\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}},{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"featureKey\":\"HOME\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}},{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"featureKey\":\"IMAGE_PRINT\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}},{\"digest\":\"3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f\",\"familyKey\":\"MELLOW\",\"featureKey\":\"PERSONAL_CENTER\",\"name\":\"Blue\",\"revision\":1,\"themeKey\":\"blue\",\"themeRef\":\"1\",\"tokens\":{\"colors.primary\":\"#0000ff\"}}]}",
+    "digest": "d11321a3e4a28d8cb02aeb0cdf52584f8da217ab9d2a917347c7671f4be6142f",
+    "spec": {
+      "configRevision": 7,
+      "platform": "android",
+      "targets": [
+        "apk"
+      ],
+      "artifactPrefix": "native-builds/1/2/android",
+      "specDigest": "da63b5929c80bb2b9437545b25980092d6e9da1e9591d6a17c82f30d380daec7"
+    }
+  }
+]

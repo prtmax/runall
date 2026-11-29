@@ -143,7 +143,14 @@ validate_build_spec_document() {
   local spec_file="$1" expected_run_id="${2:-}"
 
   require_cmd jq
-  jq -e '.schemaVersion == "cosmos.native-build.v1" or .schemaVersion == "cosmos.native-build.v2"' "$spec_file" >/dev/null
+  if ! jq -e '
+    .schemaVersion == "cosmos.native-build.v1" or
+    .schemaVersion == "cosmos.native-build.v2" or
+    .schemaVersion == "cosmos.native-build.v3"
+  ' "$spec_file" >/dev/null; then
+    log "unsupported native build schemaVersion"
+    return 1
+  fi
   jq -e '.status == "ready"' "$spec_file" >/dev/null
   jq -r '.specDigest' "$spec_file" | grep -Eq '^[0-9a-f]{64}$'
   jq -r '.inputDigest' "$spec_file" | grep -Eq '^[0-9a-f]{64}$'
@@ -167,6 +174,12 @@ validate_build_spec_document() {
         any($style.themes[]; .themeRef == $style.defaultThemeRef))
     end
   ' "$spec_file" >/dev/null
+  if ! jq -e '
+    .schemaVersion != "cosmos.native-build.v3" or (.buildInput.homeSeed | type == "object")
+  ' "$spec_file" >/dev/null; then
+    log "v3 native build spec requires a homeSeed object"
+    return 1
+  fi
   jq -e '(.buildInput.source.flutterVersion // "") | type == "string"' "$spec_file" >/dev/null
   source_origin_url "$(json_get "$spec_file" '.buildInput.source.repository')" >/dev/null
   jq -e '(.buildInput.source.ref // "") | type == "string"' "$spec_file" >/dev/null
