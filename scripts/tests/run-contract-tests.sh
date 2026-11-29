@@ -6,6 +6,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=scripts/lib/common.sh
 source "${ROOT_DIR}/scripts/lib/common.sh"
 work="$(mktemp -d "${TMPDIR:-/tmp}/runall-native-contract-XXXXXX")"
+trap 'rm -rf "$work"' EXIT
 
 fixture="${ROOT_DIR}/scripts/tests/fixtures/android-apk-spec.json"
 input_digest="$(node "${ROOT_DIR}/scripts/lib/native_digest.js" input "$fixture")"
@@ -62,17 +63,87 @@ if BUILD_SPEC_FILE="$work/tampered.json" "${ROOT_DIR}/scripts/load-build-spec" -
   exit 1
 fi
 
-if [[ -n "${COSMOS_ROOT:-}" ]]; then
-  vector="${COSMOS_ROOT}/fornax/dalim/fixtures/native/canonical-vectors.json"
-  jq '{buildInput:(.[] | select(.kind == "build") | .normalized)}' "$vector" > "$work/vector.json"
-  expected="$(jq -r '.[] | select(.kind == "build") | .digest' "$vector")"
-  actual="$(node "${ROOT_DIR}/scripts/lib/native_digest.js" input "$work/vector.json")"
-  [[ "$actual" == "$expected" ]] || { log "RFC 8785 build vector mismatch"; exit 1; }
-  jq '{buildInput:(.[] | select(.kind == "build-v2") | .normalized)}' "$vector" > "$work/appearance-vector.json"
-  expected="$(jq -r '.[] | select(.kind == "build-v2") | .digest' "$vector")"
-  actual="$(node "${ROOT_DIR}/scripts/lib/native_digest.js" input "$work/appearance-vector.json")"
-  [[ -n "$expected" && "$actual" == "$expected" ]] || { log "RFC 8785 appearance build vector mismatch"; exit 1; }
-fi
+log "contract: Cosmos canonical build vectors and frozen HOME seeds"
+# Vendored verbatim from cosmos@7d5c06711767819381920d2db8a72cfff4b80dc8:
+# fornax/dalim/fixtures/native/canonical-vectors.json
+vectors="${ROOT_DIR}/scripts/tests/fixtures/canonical-vectors.json"
+for kind in build build-v2 build-v3 build-v3-unconfigured; do
+  spec="$work/$kind.json"
+  jq -e --arg kind "$kind" '
+    .[] | select(.kind == $kind) |
+    .spec + {
+      status: "ready",
+      schemaVersion: .normalized.schemaVersion,
+      tenantId: .normalized.tenantId,
+      appId: .normalized.appId,
+      catalogId: .normalized.source.catalogId,
+      buildInput: .normalized,
+      inputDigest: .digest
+    }
+  ' "$vectors" > "$spec"
+  actual="$(node "${ROOT_DIR}/scripts/lib/native_digest.js" input "$spec")"
+  [[ "$actual" == "$(json_get "$spec" '.inputDigest')" ]] || { log "RFC 8785 $kind input digest mismatch"; exit 1; }
+  if [[ "$kind" == build-v3* ]]; then
+    BUILD_SPEC_FILE="$spec" "${ROOT_DIR}/scripts/load-build-spec" --output "$work/$kind-loaded.json"
+    cmp "$spec" "$work/$kind-loaded.json"
+  fi
+done
+
+expect_spec_rejected() {
+  local spec="$1" diagnostic="$2"
+  if BUILD_SPEC_FILE="$spec" "${ROOT_DIR}/scripts/load-build-spec" --output "$work/rejected.json" 2>"$work/rejected.log"; then
+    log "invalid native build spec was accepted: $spec"
+    exit 1
+  fi
+  grep -Fq "$diagnostic" "$work/rejected.log"
+}
+
+jq '.schemaVersion = "cosmos.native-build.v99" | .buildInput.schemaVersion = .schemaVersion' \
+  "$work/build-v3.json" > "$work/unknown-raw.json"
+bind_spec_digests "$work/unknown-raw.json" "$work/unknown.json"
+expect_spec_rejected "$work/unknown.json" "unsupported native build schemaVersion"
+
+jq 'del(.buildInput.homeSeed)' "$work/build-v3.json" > "$work/no-seed-raw.json"
+bind_spec_digests "$work/no-seed-raw.json" "$work/no-seed.json"
+expect_spec_rejected "$work/no-seed.json" "v3 native build spec requires a homeSeed object"
+
+jq '.buildInput.homeSeed.items[0].label = "tampered"' "$work/build-v3.json" > "$work/tampered-seed.json"
+expect_spec_rejected "$work/tampered-seed.json" "specDigest does not match immutable native build facts"
+jq --arg digest "$(compute_spec_hash "$work/tampered-seed.json")" '.specDigest = $digest' \
+  "$work/tampered-seed.json" > "$work/tampered-seed-rehashed.json"
+expect_spec_rejected "$work/tampered-seed-rehashed.json" "inputDigest does not match buildInput"
+
+log "contract: v3 spec reaches the release assembler unchanged"
+(
+  source "${ROOT_DIR}/scripts/lib/build_release.sh"
+  SPEC="$work/build-v3-loaded.json"
+  WORKSPACE="$work/release-workspace"
+  APP_DIR="$WORKSPACE/apps/rigel"
+  RUNALL_RESOURCE_INDEX="$work/empty-resources.json"
+  printf '{}\n' > "$RUNALL_RESOURCE_INDEX"
+  mkdir -p "$WORKSPACE/tools/rigel_build"
+
+  mock_assembler_dart() {
+    if [[ "$*" == "pub get --enforce-lockfile" ]]; then
+      return 0
+    fi
+    [[ "$1" == run && "$2" == "$WORKSPACE/tools/rigel_build/bin/assemble.dart" ]]
+    cmp "$work/build-v3.json" "$3"
+    jq -e '. == {}' "$5" >/dev/null
+    mkdir -p "$4/overlay"
+    printf 'assembled\n' > "$4/overlay/assembly"
+    jq '{platform} + .buildInput.app' "$3" > "$4/build-settings.json"
+    jq '. as $spec | .buildInput.environment | {
+      APP_ENV: .name, MERCURY_BASE_URL: .mercuryBaseUrl, RUNTIME_BASE_URL: .runtimeBaseUrl,
+      RUNTIME_APP_BINDING: $spec.appId, RELEASE_CHANNEL: .releaseChannel
+    }' "$3" > "$4/dart-defines.json"
+  }
+
+  RUNALL_DART=mock_assembler_dart
+  generate_frozen_release "$work/release-output/generated"
+  [[ "$FROZEN_APPLICATION_ID" == "$(json_get "$SPEC" '.buildInput.app.applicationId')" ]]
+  cmp "$work/release-output/generated/overlay/assembly" "$APP_DIR/assembly"
+)
 
 printf '{"buildInput":{"tokens":{"one":1e-7,"large":1e30,"astral":"😀","bmp":"�"}}}\n' > "$work/jcs.json"
 number_digest="$(node "${ROOT_DIR}/scripts/lib/native_digest.js" input "$work/jcs.json")"
