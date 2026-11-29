@@ -382,7 +382,7 @@ grep -qx 'COSMOS_BUILD_RESOLVED_BASE_URL=https://mercury-stg.iprtapp.com/api/v1/
   [[ "${COSMOS_BUILD_ARTIFACT_UPLOAD_URL}" == "https://p8018.birch.iprtapp.com/api/v1/runtime/internal" ]]
 )
 
-log "contract: callback and artifact upload remain run-bound and fail closed"
+log "contract: callback remains run-bound"
 cat > "$mock_bin/curl" <<'MOCK'
 #!/usr/bin/env bash
 for ((i=1; i<=$#; i++)); do
@@ -405,69 +405,15 @@ if [[ "$joined" == *"/sign-results"* ]]; then
   printf '{}\n'
   exit 0
 fi
-if [[ "$joined" == *" -X PUT "* || "$joined" == *" -X PUT" ]]; then
-  [[ "${MOCK_UPLOAD_MODE:-ok}" == "put-fail" ]] && exit 1
-  printf 'put\n' >> "${MOCK_UPLOAD_LOG:?}"
-  exit 0
-fi
-if [[ "$joined" == *"audience=cosmos-build"* ]]; then
-  printf '{"value":"fresh-oidc-token"}\n'
-  exit 0
-fi
-if [[ "$joined" == *"/build-auth/exchange"* ]]; then
-  printf '{"accessToken":"refreshed-finalize-token"}\n'
-  exit 0
-fi
-if [[ "$joined" == *"/complete"* ]]; then
-  if [[ -n "${MOCK_COMPLETE_AUTH_FILE:-}" ]]; then
-    printf '%s\n' "$joined" > "${MOCK_COMPLETE_AUTH_FILE}"
-  fi
-  printf '%s\n' "$data" >> "${MOCK_UPLOAD_LOG:?}"
-  printf '{}\n'
-  exit 0
-fi
-if [[ "$joined" == *"artifact-uploads"* ]]; then
-  printf '%s\n' "$data" > "${MOCK_UPLOAD_REQUEST:?}"
-  size=$(wc -c < "${MOCK_UPLOAD_ARTIFACT:?}" | tr -d ' ')
-  digest=$(sha256sum "${MOCK_UPLOAD_ARTIFACT:?}" | awk '{print $1}')
-  url="https://uploads.example.test/object"
-  [[ "${MOCK_UPLOAD_MODE:-ok}" == "bad-url" ]] && url="http://uploads.example.test/object"
-  printf '{"url":"%s","method":"PUT","objectKey":"native/900/apk","fileName":"app.apk","contentType":"application/vnd.android.package-archive","byteSize":%s,"sha256":"%s","target":"apk","headers":{}}\n' "$url" "$size" "$digest"
-  exit 0
-fi
+
 exit 1
 MOCK
 chmod +x "$mock_bin/curl"
-: > "$work/upload.log"
-printf 'apk-bytes' > "$work/app.apk"
 MOCK_EVENT_PAYLOAD="$work/event.json" PATH="$mock_bin:$PATH" COSMOS_BUILD_CALLBACK_URL=https://api.example.test/internal \
   COSMOS_BUILD_CREDENTIAL=stage-token BUILD_RUN_ID=900 GITHUB_RUN_ID=123 GITHUB_RUN_ATTEMPT=2 \
   GITHUB_SERVER_URL=https://github.com GITHUB_REPOSITORY=prtmax/runall \
   "${ROOT_DIR}/scripts/report-result" --status running --phase prepare --run-id 900
 jq -e '.status=="running" and .phase=="prepare" and .externalRunId=="123"' "$work/event.json" >/dev/null
-MOCK_UPLOAD_LOG="$work/upload.log" MOCK_UPLOAD_REQUEST="$work/upload-request.json" MOCK_UPLOAD_ARTIFACT="$work/app.apk" \
-  PATH="$mock_bin:$PATH" COSMOS_BUILD_ARTIFACT_UPLOAD_URL=https://api.example.test/internal \
-  COSMOS_BUILD_CREDENTIAL=finalize-token BUILD_RUN_ID=900 \
-  "${ROOT_DIR}/scripts/upload-artifacts" --spec "$work/spec.json" --artifact "$work/app.apk" --target apk
-jq -e '.target=="apk" and .fileName=="app.apk" and .byteSize>0 and (.sha256|test("^[0-9a-f]{64}$"))' "$work/upload-request.json" >/dev/null
-grep -q '^put$' "$work/upload.log"
-tail -n 1 "$work/upload.log" | jq -e '.status == "authorized" and .target == "apk" and .objectKey == "native/900/apk"' >/dev/null
-MOCK_COMPLETE_AUTH_FILE="$work/complete-auth.txt" MOCK_UPLOAD_LOG="$work/upload-refresh.log" MOCK_UPLOAD_REQUEST="$work/upload-request-refresh.json" MOCK_UPLOAD_ARTIFACT="$work/app.apk" \
-  PATH="$mock_bin:$PATH" COSMOS_BUILD_ARTIFACT_UPLOAD_URL=https://api.example.test/internal \
-  COSMOS_BUILD_AUTH_EXCHANGE_URL=https://api.example.test/internal/build-auth/exchange \
-  ACTIONS_ID_TOKEN_REQUEST_URL="https://token.actions.example.test/oidc?foo=1" \
-  ACTIONS_ID_TOKEN_REQUEST_TOKEN={{SECRET_v555mfb2}} \
-  COSMOS_BUILD_CREDENTIAL=expired-finalize-token BUILD_RUN_ID=900 \
-  "${ROOT_DIR}/scripts/upload-artifacts" --spec "$work/spec.json" --artifact "$work/app.apk" --target apk
-grep -q 'Authorization: Bearer refreshed-finalize-token' "$work/complete-auth.txt"
-if MOCK_UPLOAD_MODE=bad-url MOCK_UPLOAD_LOG="$work/upload.log" MOCK_UPLOAD_REQUEST="$work/upload-request.json" MOCK_UPLOAD_ARTIFACT="$work/app.apk" \
-  PATH="$mock_bin:$PATH" COSMOS_BUILD_ARTIFACT_UPLOAD_URL=https://api.example.test/internal \
-  COSMOS_BUILD_CREDENTIAL=finalize-token BUILD_RUN_ID=900 \
-  "${ROOT_DIR}/scripts/upload-artifacts" --spec "$work/spec.json" --artifact "$work/app.apk" --target apk >/dev/null 2>&1; then
-  log "non-HTTPS artifact grant was accepted"
-  exit 1
-fi
-
 log "contract: frozen packaging response is exact, bounded, and digest verified"
 mkdir -p "$work/packaging"
 printf 'png-bytes' > "$work/packaging/icon.png"

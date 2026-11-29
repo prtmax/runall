@@ -5,6 +5,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/lib/common.sh
 source "${ROOT_DIR}/scripts/lib/common.sh"
+source "${ROOT_DIR}/scripts/lib/finalize_http.sh"
+source "${ROOT_DIR}/scripts/lib/multipart_upload.sh"
 
 usage() {
   cat <<'EOF'
@@ -51,7 +53,6 @@ case "$TARGET" in
   *) log "unsupported target: $TARGET"; exit 1 ;;
 esac
 
-assert_non_empty "COSMOS_BUILD_CREDENTIAL" "${COSMOS_BUILD_CREDENTIAL:-}"
 assert_non_empty "COSMOS_BUILD_ARTIFACT_UPLOAD_URL" "${COSMOS_BUILD_ARTIFACT_UPLOAD_URL:-}"
 assert_non_empty "BUILD_RUN_ID" "${BUILD_RUN_ID:-}"
 
@@ -89,19 +90,16 @@ fi
 
 upload_base="${COSMOS_BUILD_ARTIFACT_UPLOAD_URL%/}"
 authorize_url="${upload_base}/build-runs/${BUILD_RUN_ID}/artifact-uploads"
-complete_url="${authorize_url}/${TARGET}/complete"
+multipart_url="${authorize_url}/${TARGET}/multipart"
 workdir="$(mktemp -d)"
-cleanup() { rm -rf "$workdir"; }
-trap cleanup EXIT
-
-post_json() {
-  local url="$1" body="$2" out="$3"
-  curl "${PLATFORM_CURL_ARGS[@]}" --fail -sS -X POST \
-    -H "Authorization: Bearer ${COSMOS_BUILD_CREDENTIAL}" \
-    -H 'Content-Type: application/json' \
-    --data-binary "$body" \
-    "$url" --output "$out"
+cleanup() {
+  trap '' INT TERM
+  abort_multipart_upload
+  rm -rf -- "$workdir"
 }
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 request_body="$(jq -n \
   --arg target "$TARGET" \
@@ -111,54 +109,35 @@ request_body="$(jq -n \
   --arg sha256 "$sha256" \
   '{target: $target, fileName: $fileName, contentType: $contentType, byteSize: $byteSize, sha256: $sha256}')"
 
-post_json "$authorize_url" "$request_body" "$workdir/grant.json" || {
-  log "artifact upload was not authorized"
-  exit 1
-}
+if (( size >= multipart_threshold )); then
+  if ! upload_multipart_artifact "$size" "$request_body"; then
+    log "multipart artifact upload failed for target=$TARGET"
+    exit 1
+  fi
+else
+  grant="$workdir/grant.json"
+  finalize_post_json "$BUILD_RUN_ID" "$authorize_url" "$request_body" "$grant" || exit 1
+  run_dart_tool upload-grant "$grant" "$TARGET" "$FILE_NAME" "$CONTENT_TYPE" "$size" "$sha256"
+  grant_status="$(jq -r '.status // "authorized"' "$grant")"
+  if [[ "$grant_status" == authorized ]]; then
+    put_url="$(jq -r '.url // .uploadUrl // .presignedUrl' "$grant")"
+    curl_args=(--http1.1 --connect-timeout 5 --max-time 120 --retry 2 --retry-max-time 150
+      --speed-limit 1024 --speed-time 15 --silent --fail --proto '=https'
+      --header 'Expect:' --upload-file "$ARTIFACT")
+    while IFS= read -r line; do
+      curl_args+=(-H "$line")
+    done < <(jq -r '(.headers // .uploadHeaders // {}) | to_entries[] | "\(.key): \(.value)"' "$grant")
+    status="$(curl --disable "${curl_args[@]}" --output /dev/null --write-out '%{response_code}' "$put_url")" || status=''
+    if [[ "$status" != 2[0-9][0-9] ]]; then
+      log "artifact PUT failed; complete was not called"
+      exit 1
+    fi
 
-run_dart_tool upload-grant "$workdir/grant.json" "$TARGET" "$FILE_NAME" "$CONTENT_TYPE" "$size" "$sha256"
-
-put_url="$(jq -r '.url // .uploadUrl // .presignedUrl' "$workdir/grant.json")"
-headers_json="$(jq -c '.headers // .uploadHeaders // {}' "$workdir/grant.json")"
-put_once() {
-  local -a curl_args
-  # APK/IPA transfers need a longer total budget than small Platform JSON calls.
-  # A stalled transfer still reconnects after ten seconds without progress.
-  curl_args=("${PLATFORM_CURL_ARGS[@]}" --max-time 300 --retry-max-time 600
-    --speed-limit 1 --speed-time 10
-    -sS --fail --proto '=https' -X PUT --data-binary "@${ARTIFACT}")
-  while IFS= read -r line; do
-    [[ -z "$line" ]] && continue
-    curl_args+=(-H "$line")
-  done < <(printf '%s' "$headers_json" | jq -r 'to_entries[] | "\(.key): \(.value)"')
-  curl "${curl_args[@]}" "$put_url"
-}
-if ! put_once; then
-  log "artifact PUT failed; complete was not called"
-  exit 1
-fi
-
-if [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" && -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" && -n "${COSMOS_BUILD_AUTH_EXCHANGE_URL:-}" ]]; then
-  if "${ROOT_DIR}/scripts/exchange-build-credential" --stage finalize --run-id "$BUILD_RUN_ID" --out "$workdir/refreshed.cred"; then
-    COSMOS_BUILD_CREDENTIAL="$(tr -d '\r\n' < "$workdir/refreshed.cred")"
-    export COSMOS_BUILD_CREDENTIAL
+    object_key="$(jq -er '.objectKey' "$grant")"
+    complete_body="$(jq -c --arg status "$grant_status" --arg objectKey "$object_key" \
+      '. + {status: $status, objectKey: $objectKey}' <<< "$request_body")"
+    finalize_post_json "$BUILD_RUN_ID" "$authorize_url/$TARGET/complete" "$complete_body" "$workdir/complete.json"
   fi
 fi
-
-object_key="$(jq -r '.objectKey' "$workdir/grant.json")"
-grant_status="$(jq -r '.status // "authorized"' "$workdir/grant.json")"
-complete_body="$(jq -cn \
-  --arg target "$TARGET" \
-  --arg status "$grant_status" \
-  --arg objectKey "$object_key" \
-  --arg fileName "$FILE_NAME" \
-  --arg contentType "$CONTENT_TYPE" \
-  --argjson byteSize "$size" \
-  --arg sha256 "$sha256" \
-  '{target: $target, status: $status, objectKey: $objectKey, fileName: $fileName, contentType: $contentType, byteSize: $byteSize, sha256: $sha256}')"
-post_json "$complete_url" "$complete_body" "$workdir/complete.json" || {
-  log "artifact upload complete failed"
-  exit 1
-}
 
 log "uploaded target=$TARGET file=$FILE_NAME size=$size"

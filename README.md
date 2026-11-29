@@ -130,19 +130,26 @@ from the exact frozen source commit. Older source commits lacking that entrypoin
 are explicitly rejected; historical artifacts and receipts are not rewritten.
 
 Validate locally with `dart pub get --enforce-lockfile --directory tools/cosmos_executor`,
-then `./scripts/tests/run-contract-tests.sh` and
-`(cd tools/cosmos_executor && dart test)`. Set `COSMOS_ROOT` and `ORION_ROOT` to the
+then `./scripts/tests/run-contract-tests.sh`, `node scripts/tests/artifact-upload.test.cjs`,
+and `(cd tools/cosmos_executor && dart test)`. Set `COSMOS_ROOT` and `ORION_ROOT` to the
 corresponding migrated checkouts for `./scripts/tests/cross-repo-contract.sh`.
 The latter verifies platform canonical vectors, Mercury theme output, frozen
 resource bytes and Android/iOS/multi-style assembly. Real Apple signing remains a
 separate macOS/material validation requirement, not a Linux test claim.
 
-Sensitive reusable workflows pin the executor-owned scripts independently of the
-caller checkout. When updating them, review the tool commit, update the literal
-checkout SHA, then pin the reusable workflow commit in the caller and Mercury's
-allowed stage revisions. A main merge alone does not update an external private
-caller or a deployed environment override. Never retain an old runtime fallback
-or loosen OIDC/required checks to complete that rollout.
+The caller pins each privileged reusable workflow to an immutable commit. The
+reusable jobs check out the active caller revision for executor scripts. If a
+reusable workflow YAML file changes, publish the new revision with the caller
+pins still on the old revision. Deploy both exact workflow path/SHA pairs in
+Mercury's stage allowlist, including any GitOps overrides, before repinning the
+caller. Retire the old pairs after in-flight jobs and the rollback window drain.
+
+Finalize uses single PUT below 32 MiB and uploads larger artifacts as 16 MiB
+parts with up to three concurrent transfers. It renews part URLs on retry and
+aborts a failed session before reporting the result. Each finalize command can
+exchange fresh GitHub OIDC on a 401 and replay that request once. Deploy and
+verify Mercury's multipart endpoints and OSS operations in every serving region
+before dispatching a Runall revision that opts into multipart.
 
 Mercury groups at most 10 Apps (up to 20 Android/iOS run IDs) per dispatch.
 `build_run_ids` is optional; omitting it retains single-run behavior. The primary

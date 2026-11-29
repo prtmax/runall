@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/lib/common.sh
 source "${ROOT_DIR}/scripts/lib/common.sh"
+source "${ROOT_DIR}/scripts/lib/finalize_http.sh"
 
 usage() {
   cat <<'EOF'
@@ -46,7 +47,6 @@ case "$STATUS" in
   *) log "invalid status: $STATUS"; exit 1 ;;
 esac
 
-assert_non_empty "COSMOS_BUILD_CREDENTIAL" "${COSMOS_BUILD_CREDENTIAL:-}"
 assert_non_empty "COSMOS_BUILD_CALLBACK_URL" "${COSMOS_BUILD_CALLBACK_URL:-}"
 
 require_cmd curl
@@ -84,10 +84,18 @@ else
   exit 1
 fi
 
-curl "${PLATFORM_CURL_ARGS[@]}" --fail -sS -X POST \
-  -H "Authorization: Bearer ${COSMOS_BUILD_CREDENTIAL}" \
-  -H 'Content-Type: application/json' \
-  --data-binary "$payload" \
-  "$url"
+if [[ "$PHASE" == finalize && -n "$RUN_ID" ]]; then
+  response_file="$(mktemp)"
+  trap 'rm -f -- "$response_file"' EXIT
+  finalize_post_json "$RUN_ID" "$url" "$payload" "$response_file"
+  cat "$response_file"
+else
+  assert_non_empty "COSMOS_BUILD_CREDENTIAL" "${COSMOS_BUILD_CREDENTIAL:-}"
+  curl "${PLATFORM_CURL_ARGS[@]}" --fail -sS -X POST \
+    -H "Authorization: Bearer ${COSMOS_BUILD_CREDENTIAL}" \
+    -H 'Content-Type: application/json' \
+    --data-binary "$payload" \
+    "$url"
+fi
 
 log "reported status=$STATUS phase=${PHASE:-n/a}"

@@ -87,6 +87,10 @@ void runCommand(List<String> args) {
       verifyAabManifest(a);
     case 'upload-grant':
       validateGrant(a);
+    case 'multipart-upload-grant':
+      validateGrant(a, multipart: true);
+    case 'multipart-part-grant':
+      validateMultipartPartGrant(a);
     default:
       fail('Unknown executor command');
   }
@@ -160,30 +164,95 @@ void settings(List<String> a) {
   );
 }
 
-void validateGrant(List<String> a) {
+void validateGrant(List<String> a, {bool multipart = false}) {
   final grant = readJson(a[0]);
+  final size = int.parse(a[4]);
   if (grant['target'] != a[1] ||
       grant['fileName'] != a[2] ||
-      grant['contentType'] != a[3])
+      grant['contentType'] != a[3]) {
     fail('upload grant does not match the artifact');
-  if (grant['byteSize'] != int.parse(a[4]) || grant['sha256'] != a[5])
+  }
+  if (grant['byteSize'] != size || grant['sha256'] != a[5]) {
     fail('upload grant size or digest does not match the artifact');
+  }
   final key = grant['objectKey'];
   if (key is! String ||
       key.isEmpty ||
       key.startsWith('/') ||
       key.contains('..') ||
       key.contains('\\') ||
-      key.contains('://'))
+      key.contains('://')) {
     fail('upload grant objectKey rejected');
-  if ((grant['method'] ?? 'PUT') != 'PUT')
+  }
+  final status = grant['status'] ?? (multipart ? null : 'authorized');
+  if (['verifying', 'verified', 'downloadable'].contains(status)) return;
+  if (status != 'authorized') fail('artifact upload status rejected');
+
+  if (multipart) {
+    const partSize = 16 * 1024 * 1024;
+    final uploadId = grant['uploadId'];
+    if (uploadId is! String ||
+        uploadId.isEmpty ||
+        uploadId.length > 1024 ||
+        uploadId.contains(RegExp(r'[\x00-\x1f\x7f]')) ||
+        size < 2 * partSize ||
+        size > 32 * partSize ||
+        grant['partSize'] != partSize ||
+        grant['partCount'] != (size + partSize - 1) ~/ partSize ||
+        !hasGrantExpiry(grant)) {
+      fail('multipart upload layout or session rejected');
+    }
+    return;
+  }
+
+  if ((grant['method'] ?? 'PUT') != 'PUT') {
     fail('upload grant method must be PUT');
-  final url = Uri.parse(
-    (grant['url'] ?? grant['uploadUrl'] ?? grant['presignedUrl'] ?? '')
-        as String,
-  );
-  if (url.scheme != 'https' || url.host.isEmpty || url.userInfo.isNotEmpty)
-    fail('upload URL must be https without credentials');
+  }
+  uploadUri(grant['url'] ?? grant['uploadUrl'] ?? grant['presignedUrl']);
+}
+
+void validateMultipartPartGrant(List<String> a) {
+  final grant = readJson(a[0]);
+  final part = int.parse(a[2]);
+  final bytes = int.parse(a[3]);
+  final headers = grant['headers'];
+  if (grant['method'] != 'PUT' ||
+      grant['partNumber'] != part ||
+      grant['byteSize'] != bytes ||
+      headers is! Map ||
+      headers.length != 2 ||
+      headers['Content-Type'] != 'application/octet-stream' ||
+      headers['Content-Length'] != '$bytes' ||
+      !hasGrantExpiry(grant)) {
+    fail('multipart part grant does not match the requested slice');
+  }
+  final params = uploadUri(grant['url']).queryParametersAll;
+  final uploadIds = params['uploadId'];
+  final partNumbers = params['partNumber'];
+  if (uploadIds == null ||
+      uploadIds.length != 1 ||
+      uploadIds.single != a[1] ||
+      partNumbers == null ||
+      partNumbers.length != 1 ||
+      partNumbers.single != '$part') {
+    fail('multipart URL is not scoped to the requested part');
+  }
+}
+
+bool hasGrantExpiry(dynamic grant) =>
+    grant['expiresAt'] is String &&
+    DateTime.tryParse(grant['expiresAt'] as String) != null;
+
+Uri uploadUri(dynamic value) {
+  final url = value is String ? Uri.tryParse(value) : null;
+  if (url == null ||
+      url.scheme != 'https' ||
+      url.host.isEmpty ||
+      url.authority.contains('@') ||
+      url.hasFragment) {
+    fail('upload URL must be https without credentials or fragments');
+  }
+  return url;
 }
 
 bool _matchesProfileAppId(String appId, String teamId, String bundleId) {

@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bash -n scripts/lib/common.sh
+          for library in scripts/lib/*.sh; do bash -n "$library"; done
           for script in scripts/*; do
             [[ -f "$script" ]] && bash -n "$script"
           done
@@ -40,3 +40,6 @@ jobs:
       - name: Run contract tests
         shell: bash
         run: ./scripts/tests/run-contract-tests.sh
+
+      - name: Test artifact transfer and finalize credential recovery
+        run: node scripts/tests/artifact-upload.test.cjs
