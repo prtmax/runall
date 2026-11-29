@@ -110,7 +110,12 @@ void main() {
       workflow['on']['workflow_dispatch']['inputs']['build_run_ids']['required'],
       false,
     );
+    const reusableRevision = '008cde99a132833a55404b05f9c8196d87d41722';
     final jobs = workflow['jobs'] as YamlMap;
+    expect(
+      jobs['prepare']['uses'],
+      'prtmax/runall/.github/workflows/reusable-prepare.yml@$reusableRevision',
+    );
     for (final platform in ['android', 'ios']) {
       for (final stage in ['build', 'sign', 'finalize']) {
         final job = jobs['$stage-$platform'];
@@ -129,7 +134,7 @@ void main() {
           );
           expect(
             job['uses'],
-            endsWith('@1431b8a61ad30875d5f827a6ab233f617b68ee31'),
+            endsWith('@$reusableRevision'),
           );
         } else {
           final steps = job['steps'] as YamlList;
