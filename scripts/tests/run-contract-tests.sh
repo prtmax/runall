@@ -113,11 +113,29 @@ jq --arg digest "$(compute_spec_hash "$work/tampered-seed.json")" '.specDigest =
   "$work/tampered-seed.json" > "$work/tampered-seed-rehashed.json"
 expect_spec_rejected "$work/tampered-seed-rehashed.json" "inputDigest does not match buildInput"
 
-log "contract: v3 spec reaches the release assembler unchanged"
-(
+log "contract: load the Dalim v4 golden spec and reject rebound invalid manifests"
+cp "${ROOT_DIR}/scripts/tests/fixtures/build-v4.json" "$work/build-v4.json"
+BUILD_SPEC_FILE="$work/build-v4.json" "${ROOT_DIR}/scripts/load-build-spec" --output "$work/build-v4-loaded.json"
+cmp "$work/build-v4.json" "$work/build-v4-loaded.json"
+
+jq '.buildInput.offlineDatasets[0].scope.tenantId = "999"' "$work/build-v4.json" > "$work/wrong-scope.json"
+bind_spec_digests "$work/wrong-scope.json" "$work/rebound.json"
+expect_spec_rejected "$work/rebound.json" "scope"
+jq '.buildInput.offlineDatasets[1].payloadJson += " "' "$work/build-v4.json" > "$work/wrong-payload.json"
+bind_spec_digests "$work/wrong-payload.json" "$work/rebound.json"
+expect_spec_rejected "$work/rebound.json" "sha256"
+for spec in "$work/spec.json" "$work/appearance.json" "$work/build-v3.json"; do
+  jq '.buildInput.offlineDatasets = null' "$spec" > "$work/legacy-mixed.json"
+  bind_spec_digests "$work/legacy-mixed.json" "$work/rebound.json"
+  expect_spec_rejected "$work/rebound.json" "offlineDatasets requires native build v4"
+done
+
+log "contract: v3 and v4 specs reach the release assembler unchanged"
+check_release_handoff() (
+  local kind="$1"
   source "${ROOT_DIR}/scripts/lib/build_release.sh"
-  SPEC="$work/build-v3-loaded.json"
-  WORKSPACE="$work/release-workspace"
+  SPEC="$work/$kind-loaded.json"
+  WORKSPACE="$work/release-workspace-$kind"
   APP_DIR="$WORKSPACE/apps/rigel"
   RUNALL_RESOURCE_INDEX="$work/empty-resources.json"
   printf '{}\n' > "$RUNALL_RESOURCE_INDEX"
@@ -128,7 +146,7 @@ log "contract: v3 spec reaches the release assembler unchanged"
       return 0
     fi
     [[ "$1" == run && "$2" == "$WORKSPACE/tools/rigel_build/bin/assemble.dart" ]]
-    cmp "$work/build-v3.json" "$3"
+    cmp "$work/$kind.json" "$3"
     jq -e '. == {}' "$5" >/dev/null
     mkdir -p "$4/overlay"
     printf 'assembled\n' > "$4/overlay/assembly"
@@ -140,10 +158,12 @@ log "contract: v3 spec reaches the release assembler unchanged"
   }
 
   RUNALL_DART=mock_assembler_dart
-  generate_frozen_release "$work/release-output/generated"
+  generate_frozen_release "$work/release-output-$kind/generated"
   [[ "$FROZEN_APPLICATION_ID" == "$(json_get "$SPEC" '.buildInput.app.applicationId')" ]]
-  cmp "$work/release-output/generated/overlay/assembly" "$APP_DIR/assembly"
+  cmp "$work/release-output-$kind/generated/overlay/assembly" "$APP_DIR/assembly"
 )
+check_release_handoff build-v3
+check_release_handoff build-v4
 
 printf '{"buildInput":{"tokens":{"one":1e-7,"large":1e30,"astral":"😀","bmp":"�"}}}\n' > "$work/jcs.json"
 number_digest="$(node "${ROOT_DIR}/scripts/lib/native_digest.js" input "$work/jcs.json")"

@@ -50,13 +50,26 @@ this repository. Missing material or tools fail the job; they do not produce a d
 ## Scripts
 
 The executor accepts immutable `cosmos.native-build.v1` snapshots and
-`cosmos.native-build.v2` snapshots containing an `app-appearance.v1` envelope.
+v2–v4 snapshots containing an `app-appearance.v1` envelope.
 The outer and input schema versions must match. Appearance is forbidden on v1;
-v2 requires a unique style collection with a valid default style and default
+v2–v4 require a unique style collection with a valid default style and default
 theme for each style. The reviewed Orion assembler validates complete feature
 coverage, theme snapshots and the default-style projection before generating
 the package. Prepare does not fetch current appearance settings or color tokens.
 All bundled styles and themes come from the frozen input and resource manifest.
+
+V3 requires a frozen `homeSeed`. V4 replaces `surfaces`, `homeSeed`, and
+`printerCatalog` with exactly two ordered `offlineDatasets` entries,
+`platform.app-shell` (128 KiB) and `device.printer-catalog` (4 MiB).
+Runall validates the Dalim input schema and checks each envelope against the
+frozen tenant, app, environment and full Runtime URI. It hashes the exact UTF-8
+payload, verifies the scope-bound revision and validates the decoded dataset.
+The assembler receives the original spec bytes, including opaque catalog values.
+
+The v4 input schema, Runtime payload definitions and `build-v4.json` golden
+spec come from Cosmos `c830284e30746eca898fae162ed5d97a0108fd82`
+(`fornax/dalim/schemas/native/native-contracts.schema.json`,
+`solar/mercury/openapi-baseline/runtime.json`, and the Dalim `build-v4` vector).
 
 | Script | Role |
 |--------|------|

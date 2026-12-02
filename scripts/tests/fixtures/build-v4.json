@@ -1,0 +1,253 @@
+{
+  "configRevision": 7,
+  "platform": "android",
+  "targets": [
+    "apk"
+  ],
+  "artifactPrefix": "native-builds/901/911/android",
+  "specDigest": "2b5e45eb7b3929e1ca246f1b829b0c04054c2239d36a91f3254569793160f3c5",
+  "status": "ready",
+  "schemaVersion": "cosmos.native-build.v4",
+  "tenantId": "901",
+  "appId": "911",
+  "catalogId": "3",
+  "buildInput": {
+    "schemaVersion": "cosmos.native-build.v4",
+    "tenantId": "901",
+    "appId": "911",
+    "features": [
+      {
+        "featureKey": "APP_BAR",
+        "presentationKey": "MELLOW"
+      },
+      {
+        "featureKey": "HOME",
+        "presentationKey": "MELLOW"
+      },
+      {
+        "featureKey": "IMAGE_CUT_PRINT",
+        "presentationKey": "MELLOW"
+      },
+      {
+        "featureKey": "IMAGE_PRINT",
+        "presentationKey": "MELLOW"
+      },
+      {
+        "featureKey": "PERSONAL_CENTER",
+        "presentationKey": "MELLOW"
+      }
+    ],
+    "themes": [
+      {
+        "familyKey": "MELLOW",
+        "themeKey": "blue",
+        "name": "Blue",
+        "tokens": {
+          "colors.primary": "#0000ff"
+        },
+        "themeRef": "1",
+        "revision": 1,
+        "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+        "featureKey": "APP_BAR"
+      },
+      {
+        "familyKey": "MELLOW",
+        "themeKey": "blue",
+        "name": "Blue",
+        "tokens": {
+          "colors.primary": "#0000ff"
+        },
+        "themeRef": "1",
+        "revision": 1,
+        "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+        "featureKey": "HOME"
+      },
+      {
+        "familyKey": "MELLOW",
+        "themeKey": "blue",
+        "name": "Blue",
+        "tokens": {
+          "colors.primary": "#0000ff"
+        },
+        "themeRef": "1",
+        "revision": 1,
+        "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+        "featureKey": "IMAGE_CUT_PRINT"
+      },
+      {
+        "familyKey": "MELLOW",
+        "themeKey": "blue",
+        "name": "Blue",
+        "tokens": {
+          "colors.primary": "#0000ff"
+        },
+        "themeRef": "1",
+        "revision": 1,
+        "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+        "featureKey": "IMAGE_PRINT"
+      },
+      {
+        "familyKey": "MELLOW",
+        "themeKey": "blue",
+        "name": "Blue",
+        "tokens": {
+          "colors.primary": "#0000ff"
+        },
+        "themeRef": "1",
+        "revision": 1,
+        "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f",
+        "featureKey": "PERSONAL_CENTER"
+      }
+    ],
+    "appearance": {
+      "version": "app-appearance.v1",
+      "defaultStyleKey": "MELLOW",
+      "styles": [
+        {
+          "styleKey": "BREEZE",
+          "name": "Breeze",
+          "defaultThemeRef": "2",
+          "features": [
+            {
+              "featureKey": "APP_BAR",
+              "presentationKey": "BREEZE"
+            },
+            {
+              "featureKey": "HOME",
+              "presentationKey": "BREEZE"
+            },
+            {
+              "featureKey": "IMAGE_CUT_PRINT",
+              "presentationKey": "BREEZE"
+            },
+            {
+              "featureKey": "IMAGE_PRINT",
+              "presentationKey": "BREEZE"
+            },
+            {
+              "featureKey": "PERSONAL_CENTER",
+              "presentationKey": "BREEZE"
+            }
+          ],
+          "themes": [
+            {
+              "familyKey": "BREEZE",
+              "themeKey": "red",
+              "name": "Red",
+              "tokens": {
+                "colors.primary": "#ff0000"
+              },
+              "themeRef": "2",
+              "revision": 1,
+              "digest": "e5ed497ad5eb76863950c21a87417a58a7116293903206a906de80a73ced7663"
+            }
+          ]
+        },
+        {
+          "styleKey": "MELLOW",
+          "name": "Mellow",
+          "defaultThemeRef": "1",
+          "features": [
+            {
+              "featureKey": "APP_BAR",
+              "presentationKey": "MELLOW"
+            },
+            {
+              "featureKey": "HOME",
+              "presentationKey": "MELLOW"
+            },
+            {
+              "featureKey": "IMAGE_CUT_PRINT",
+              "presentationKey": "MELLOW"
+            },
+            {
+              "featureKey": "IMAGE_PRINT",
+              "presentationKey": "MELLOW"
+            },
+            {
+              "featureKey": "PERSONAL_CENTER",
+              "presentationKey": "MELLOW"
+            }
+          ],
+          "themes": [
+            {
+              "familyKey": "MELLOW",
+              "themeKey": "blue",
+              "name": "Blue",
+              "tokens": {
+                "colors.primary": "#0000ff"
+              },
+              "themeRef": "1",
+              "revision": 1,
+              "digest": "3152deb74a092a4d895ac949c19d1bb452cc933ff7c2bda45657a254969f8b6f"
+            }
+          ]
+        }
+      ]
+    },
+    "resources": [],
+    "source": {
+      "catalogId": "3",
+      "catalogDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "repository": "prtmax/orion",
+      "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "flutterVersion": "3",
+      "lockDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "app": {
+      "applicationId": "x",
+      "bundleId": "x",
+      "displayName": "X",
+      "versionName": "1",
+      "versionCode": 1
+    },
+    "environment": {
+      "name": "staging",
+      "releaseChannel": "canary",
+      "mercuryBaseUrl": "https://m.example",
+      "runtimeBaseUrl": "https://runtime.example.test/cosmos/api/v1/runtime",
+      "endpoints": []
+    },
+    "nativePermissions": {
+      "revision": 1,
+      "defaultLocale": "en",
+      "android": [],
+      "iosUsage": [],
+      "iosEntitlements": []
+    },
+    "signing": {
+      "profileRef": "p"
+    },
+    "offlineDatasets": [
+      {
+        "envelopeVersion": 1,
+        "datasetId": "platform.app-shell",
+        "schemaVersion": 1,
+        "scope": {
+          "environment": "staging",
+          "runtimeBaseUri": "https://runtime.example.test/cosmos/api/v1/runtime",
+          "tenantId": "901",
+          "appId": "911"
+        },
+        "sha256": "de1364cf0a4fa3307e4d65b59677edfea77e79971e18073695da6d2f0089e038",
+        "revision": "a48bf6a0b4e7e888ba66ae7cde17e637ad94461a0fafb6f06ea1ed2694e53204",
+        "payloadJson": "{\"surfaces\":[{\"key\":\"APP_BAR\",\"configured\":true,\"revision\":1,\"items\":[{\"sortOrder\":2,\"label\":\"Home\",\"featureKey\":\"HOME\"}]},{\"key\":\"PERSONAL_CENTER\",\"configured\":false,\"revision\":0,\"items\":[]},{\"key\":\"HOME\",\"configured\":true,\"revision\":7,\"items\":[]}]}"
+      },
+      {
+        "envelopeVersion": 1,
+        "datasetId": "device.printer-catalog",
+        "schemaVersion": 1,
+        "scope": {
+          "environment": "staging",
+          "runtimeBaseUri": "https://runtime.example.test/cosmos/api/v1/runtime",
+          "tenantId": "901",
+          "appId": "911"
+        },
+        "sha256": "3217b2336e09d04f15de083154272254db77324311c931e43e4fb9ec0a9c523e",
+        "revision": "c3711ce16f34da0444a7d01cb9bd67ee7eed705e873039fc350c3a9deccf3e5a",
+        "payloadJson": "{\"models\":[{\"productKey\":\"printer.offline\",\"modelName\":\"Offline\",\"displayName\":\"Offline Printer\",\"bluetoothPrefix\":\"OFFLINE_\",\"connectionModes\":[\"BLE\"],\"defaultConnectionMode\":\"BLE\",\"brand\":\"Fixture\",\"sortOrder\":1,\"attributes\":[{\"attributeKey\":\"protocol\",\"displayName\":\"Protocol\",\"valueType\":\"enum\",\"value\":\"ESC\",\"sortOrder\":30},{\"attributeKey\":\"custom_data\",\"displayName\":\"Unknown capability\",\"valueType\":\"json\",\"unit\":\"points\",\"value\":{\"nested\":[null,9007199254740993,0.01234567890123456789],\"option\":\"ESC\"},\"sortOrder\":10}],\"paperTypes\":[{\"paperTypeId\":\"87500001\",\"key\":\"a4_roll\",\"displayName\":\"Roll\",\"libraryKey\":\"thermal\",\"identifier\":\"A4\",\"identifiers\":[\"A4\"],\"heightOptional\":true,\"isDefault\":true,\"sortOrder\":10,\"configuration\":{\"feed\":true}}],\"defaultPaperTypes\":[{\"paperTypeId\":\"87500001\",\"key\":\"a4_roll\",\"displayName\":\"Roll\",\"libraryKey\":\"thermal\",\"identifier\":\"A4\",\"identifiers\":[\"A4\"],\"heightOptional\":true,\"isDefault\":true,\"sortOrder\":10,\"configuration\":{\"feed\":true}}]}]}"
+      }
+    ]
+  },
+  "inputDigest": "f5894436df4b261a754e0d62bbedcd2abcd1191ab862f2e1de55c66ca1c62bf5"
+}

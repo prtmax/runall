@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'aab_manifest.dart';
+import 'offline_manifest.dart';
 import 'core.dart';
 import 'resources.dart';
 import 'private_git_dependencies.dart';
@@ -11,6 +12,11 @@ void runCommand(List<String> args) {
   if (args.isEmpty) fail('executor command is required');
   final a = args.skip(1).toList();
   switch (args.first) {
+    case 'validate-v4':
+      validateOfflineManifest(
+        readJson(a.single)['buildInput'],
+        Directory.fromUri(Platform.script.resolve('../schema/')),
+      );
     case 'private-git-dependencies':
       for (final row in privateGitDependencies(Directory(a.single))) {
         stdout.writeln(row);

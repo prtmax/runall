@@ -158,7 +158,7 @@ void main() {
         expect(
           File('$overlay/ios/Runner.xcodeproj/project.pbxproj')
               .readAsStringSync(),
-          contains(r'PRODUCT_BUNDLE_IDENTIFIER = $(IOS_BUNDLE_ID)'),
+          contains(r'PRODUCT_BUNDLE_IDENTIFIER = "$(IOS_BUNDLE_ID)";'),
         );
         final bytes = File(
           '$overlay/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png',
@@ -186,7 +186,9 @@ void main() {
           File(
             '${temp.path}/theme-out/overlay/lib/bootstrap/development_assembly.dart',
           ).readAsStringSync(),
-          contains('#0B6BCB'),
+          contains(
+            '"colors.primary": ${jsonEncode(tokens['colors.primary'] as String)}',
+          ),
         );
         build['app']['displayName'] = r'${throw StateError("injected")}';
         writeJson('${temp.path}/unsafe.json', spec);
