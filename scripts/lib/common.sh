@@ -146,7 +146,8 @@ validate_build_spec_document() {
   if ! jq -e '
     .schemaVersion == "cosmos.native-build.v1" or
     .schemaVersion == "cosmos.native-build.v2" or
-    .schemaVersion == "cosmos.native-build.v3"
+    .schemaVersion == "cosmos.native-build.v3" or
+    .schemaVersion == "cosmos.native-build.v4"
   ' "$spec_file" >/dev/null; then
     log "unsupported native build schemaVersion"
     return 1
@@ -204,6 +205,13 @@ validate_build_spec_document() {
       log "build spec buildRunId mismatch"
       exit 1
     fi
+  fi
+
+  if [[ "$(json_get "$spec_file" '.schemaVersion')" == cosmos.native-build.v4 ]]; then
+    run_dart_tool validate-v4 "$spec_file" || return 1
+  elif jq -e '.buildInput | has("offlineDatasets")' "$spec_file" >/dev/null; then
+    log "offlineDatasets requires native build v4"
+    return 1
   fi
 
   verify_spec_hash_field "$spec_file"

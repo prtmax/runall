@@ -1,0 +1,336 @@
+{
+  "components": {
+    "schemas": {
+      "RuntimeShell": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "/api/v1/runtime/RuntimeShell.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "configRevision": {
+            "type": "string"
+          },
+          "resolvedRegion": {
+            "type": "string"
+          },
+          "surfaces": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeShellSurface"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "surfaces"
+        ],
+        "type": "object"
+      },
+      "RuntimeShellSurface": {
+        "additionalProperties": false,
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeShellItem"
+            },
+            "type": "array"
+          },
+          "key": {
+            "enum": [
+              "APP_BAR",
+              "PERSONAL_CENTER",
+              "HOME"
+            ],
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "configured",
+          "revision",
+          "items"
+        ],
+        "type": "object"
+      },
+      "RuntimeShellItem": {
+        "additionalProperties": false,
+        "properties": {
+          "featureKey": {
+            "type": "string"
+          },
+          "label": {
+            "description": "Custom label. An empty string directs the client to localize featureKey.",
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tier": {
+            "enum": [
+              "primary",
+              "secondary"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "sortOrder",
+          "label",
+          "featureKey"
+        ],
+        "type": "object"
+      },
+      "RuntimePrinterModel": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "description": "Capability values on the active product version, highest sort order first.",
+            "items": {
+              "$ref": "#/components/schemas/RuntimePrinterAttribute"
+            },
+            "type": "array"
+          },
+          "bluetoothPrefix": {
+            "description": "When omitted, match the start of the Bluetooth name against modelName case-insensitively.",
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "categoryTag": {
+            "enum": [
+              "SIGN",
+              "LABEL",
+              "A4",
+              "POCKET",
+              "TATTOO",
+              "COLOR"
+            ],
+            "type": "string"
+          },
+          "connectionModes": {
+            "description": "Supported connection modes. Empty stored values default to [BLE]. BLE represents Bluetooth capability, including Classic SPP.",
+            "items": {
+              "enum": [
+                "BLE",
+                "WIFI",
+                "WIFI_CLOUD",
+                "WIFI_DIRECT",
+                "4G"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "defaultColorProfile": {
+            "$ref": "#/components/schemas/ICCColorProfileOption",
+            "description": "Reference to the configured default ICC color profile."
+          },
+          "defaultConnectionMode": {
+            "description": "Preferred connection mode. Falls back to the first supported mode if no default is configured.",
+            "enum": [
+              "BLE",
+              "WIFI",
+              "WIFI_CLOUD",
+              "WIFI_DIRECT",
+              "4G"
+            ],
+            "type": "string"
+          },
+          "defaultPaperTypes": {
+            "description": "The configured default paper types, a subset of paperTypes.",
+            "items": {
+              "$ref": "#/components/schemas/RuntimePrinterPaperType"
+            },
+            "type": "array"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "modelName": {
+            "type": "string"
+          },
+          "paperTypes": {
+            "description": "Supported paper types on the active product version, highest sort order first.",
+            "items": {
+              "$ref": "#/components/schemas/RuntimePrinterPaperType"
+            },
+            "type": "array"
+          },
+          "primaryImageUrl": {
+            "description": "Site-relative permanent thumbnail redirect path (/api/v1/assets/{publicId}).",
+            "format": "uri-reference",
+            "type": "string"
+          },
+          "productKey": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "description": "Operator priority. Higher values sort first.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "productKey",
+          "modelName",
+          "displayName"
+        ],
+        "type": "object"
+      },
+      "RuntimePrinterAttribute": {
+        "additionalProperties": false,
+        "properties": {
+          "attributeKey": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valueType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "attributeKey",
+          "value",
+          "sortOrder"
+        ],
+        "type": "object"
+      },
+      "RuntimePrinterPaperType": {
+        "additionalProperties": false,
+        "properties": {
+          "configuration": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "heightOptional": {
+            "type": "boolean"
+          },
+          "identifier": {
+            "type": "string"
+          },
+          "identifiers": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "libraryKey": {
+            "type": "string"
+          },
+          "paperTypeId": {
+            "description": "Unsigned Snowflake identifier serialized as a decimal string.",
+            "pattern": "^[0-9]{1,19}$",
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paperTypeId",
+          "key",
+          "displayName",
+          "heightOptional",
+          "isDefault",
+          "sortOrder"
+        ],
+        "type": "object"
+      },
+      "ICCColorProfileOption": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "colorSpace": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Unsigned Snowflake identifier serialized as a decimal string.",
+            "pattern": "^[0-9]{1,19}$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "colorSpace",
+          "version",
+          "enabled"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
