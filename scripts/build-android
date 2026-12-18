@@ -60,7 +60,7 @@ export ANDROID_APPLICATION_ID="$application_id"
 export APP_DISPLAY_NAME="$FROZEN_DISPLAY_NAME"
 (cd "$APP_DIR" && "$RUNALL_FLUTTER" pub get)
 
-build_args=(--release --build-name "$version_name" --build-number "$version_code" --dart-define-from-file "$gen_dir/dart-defines.json")
+build_args=(--release --target-platform android-arm,android-arm64 --build-name "$version_name" --build-number "$version_code" --dart-define-from-file "$gen_dir/dart-defines.json")
 
 if [[ "$targets" == *apk* ]]; then
   (cd "$APP_DIR" && "$RUNALL_FLUTTER" build apk "${build_args[@]}")
