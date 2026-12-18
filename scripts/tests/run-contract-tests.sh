@@ -565,6 +565,10 @@ if grep -q 'COSMOS_BUILD_REPOSITORY_TOKEN\|COSMOS_BUILD_CREDENTIAL\|id-token' "$
   log "compile script references a privileged credential"
   exit 1
 fi
+if ! grep -q -- '--target-platform android-arm,android-arm64' "${ROOT_DIR}/scripts/build-android"; then
+  log "build-android must restrict release builds to ARM ABIs (android-arm,android-arm64)"
+  exit 1
+fi
 
 if rg -n 'cosmos\.release-build\.v1|generate_release_build|bundled\.json' \
   "${ROOT_DIR}/scripts" "${ROOT_DIR}/.github" "${ROOT_DIR}/README.md" \
