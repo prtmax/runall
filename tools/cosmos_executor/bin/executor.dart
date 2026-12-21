@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:cosmos_executor/commands.dart';
 
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
   try {
-    runCommand(args);
+    await runCommand(args);
   } on FormatException catch (e) {
     stderr.writeln(e.message);
     exitCode = 1;

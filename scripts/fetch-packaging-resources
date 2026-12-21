@@ -13,7 +13,7 @@ Usage: fetch-packaging-resources --spec <path> --output <dir> [--index <path>]
 
 When buildInput names app-studio/* resources, download
 ${COSMOS_BUILD_SPEC_URL%/}/${BUILD_RUN_ID}/packaging-resources with the prepare
-credential already in the environment. Decode only those spec refs, recompute
+credential already in the environment. Fetch only those frozen refs, recompute
 SHA-256, and write a local index. Non-studio refs are copied from the authorized
 local index. Specs without app-studio refs do nothing.
 
@@ -65,17 +65,18 @@ else
   assert_non_empty "COSMOS_BUILD_SPEC_URL" "${COSMOS_BUILD_SPEC_URL:-}"
   assert_non_empty "COSMOS_BUILD_CREDENTIAL" "${COSMOS_BUILD_CREDENTIAL:-}"
   assert_non_empty "BUILD_RUN_ID" "$RUN_ID"
+  [[ "$RUN_ID" =~ ^[1-9][0-9]{0,18}$ ]] || { log 'invalid build run ID'; exit 1; }
   require_cmd curl
   url="${COSMOS_BUILD_SPEC_URL%/}/${RUN_ID}/packaging-resources"
-  code="$(curl "${PLATFORM_CURL_ARGS[@]}" --silent --show-error --output "$response" --write-out '%{http_code}' \
+  code="$(curl -q "${PLATFORM_CURL_ARGS[@]}" --no-location --max-filesize 37748736 --silent --show-error --output "$response" --write-out '%{http_code}' \
     -H "Authorization: Bearer ${COSMOS_BUILD_CREDENTIAL}" \
     -H 'Accept: application/json' \
-    "$url" || true)"
+    "$url")" || code=transport
   if [[ "$code" != "200" ]]; then
     log "packaging resources request failed: HTTP ${code:-transport}"
     exit 1
   fi
 fi
 
-run_dart_tool package-response "$SPEC" "$response" "$OUTPUT" "$INDEX"
+run_dart_tool package-response "$SPEC" "$response" "$OUTPUT" "$INDEX" "$RUN_ID"
 log "App Studio packaging resources verified"

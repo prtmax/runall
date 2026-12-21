@@ -44,6 +44,180 @@ void main() {
       }
     },
   );
+  test('descriptor download validates URL, redirect, size, retry and bytes', () async {
+    final bytes = [0, 1, 2, 255, 4];
+    final hash = digest(bytes);
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    var redirect = false;
+    var transportFailure = false;
+    var wrongBytes = false;
+    server.listen((request) async {
+      if (transportFailure) {
+        transportFailure = false;
+        final socket = await request.response.detachSocket();
+        socket.destroy();
+        return;
+      }
+      if (wrongBytes) {
+        wrongBytes = false;
+        request.response.add([9, 8, 7, 6, 5]);
+        await request.response.close();
+        return;
+      }
+      if (redirect) {
+        request.response.statusCode = HttpStatus.movedTemporarily;
+        request.response.headers.set(HttpHeaders.locationHeader, '/other');
+        redirect = false;
+        await request.response.close();
+        return;
+      }
+      request.response.add(bytes);
+      await request.response.close();
+    });
+    addTearDown(server.close);
+    final captureServer = await HttpServer.bind(
+      InternetAddress.loopbackIPv4,
+      0,
+    );
+    var captureRequests = 0;
+    captureServer.listen((request) async {
+      captureRequests++;
+      await request.response.close();
+    });
+    addTearDown(captureServer.close);
+    final base = Uri.parse(
+      'http://127.0.0.1:${server.port}/internal/build-runs',
+    );
+    Map<String, dynamic> descriptor({int size = 5, String? digestValue}) => {
+      'ref': 'app-studio/icon',
+      'digest': digestValue ?? hash,
+      'contentType': 'image/png',
+      'size': size,
+      'url':
+          '/internal/build-runs/9/packaging-resources/$hash?ref=app-studio%2Ficon',
+    };
+    expect(
+      await downloadPackaging(
+        [descriptor()],
+        {'app-studio/icon': hash},
+        base,
+        '9',
+        'credential',
+      ),
+      {'app-studio/icon': bytes},
+    );
+    final prefixedBase = Uri.parse(
+      'http://127.0.0.1:${server.port}/api/v1/runtime/internal/build-runs',
+    );
+    expect(
+      await downloadPackaging(
+        [
+          {
+            ...descriptor(),
+            'url':
+                '${prefixedBase.path}/9/packaging-resources/$hash?ref=app-studio%2Ficon',
+          },
+        ],
+        {'app-studio/icon': hash},
+        prefixedBase,
+        '9',
+        'credential',
+      ),
+      {'app-studio/icon': bytes},
+    );
+    await expectLater(
+      downloadPackaging(
+        [
+          {
+            ...descriptor(),
+            'url':
+                'http://127.0.0.1:${captureServer.port}/unexpected/$hash?ref=app-studio%2Ficon',
+          },
+        ],
+        {'app-studio/icon': hash},
+        base,
+        '9',
+        'credential',
+      ),
+      throwsFormatException,
+    );
+    expect(captureRequests, 0);
+    await expectLater(
+      downloadPackaging(
+        [
+          {...descriptor(), 'url': '/unexpected/$hash?ref=app-studio%2Ficon'},
+        ],
+        {'app-studio/icon': hash},
+        base,
+        '9',
+        'credential',
+      ),
+      throwsFormatException,
+    );
+    await expectLater(
+      downloadPackaging(
+        [descriptor(size: 36 * 1024 * 1024 + 1)],
+        {'app-studio/icon': hash},
+        base,
+        '9',
+        'credential',
+      ),
+      throwsFormatException,
+    );
+    await expectLater(
+      downloadPackaging(
+        [descriptor(digestValue: '0' * 64)],
+        {'app-studio/icon': hash},
+        base,
+        '9',
+        'credential',
+      ),
+      throwsFormatException,
+    );
+    redirect = true;
+    await expectLater(
+      downloadPackaging(
+        [descriptor()],
+        {'app-studio/icon': hash},
+        base,
+        '9',
+        'credential',
+      ),
+      throwsFormatException,
+    );
+    expect(
+      (await downloadPackaging(
+        [descriptor()],
+        {'app-studio/icon': hash},
+        base,
+        '9',
+        'credential',
+      ))['app-studio/icon'],
+      bytes,
+    );
+    wrongBytes = true;
+    await expectLater(
+      downloadPackaging(
+        [descriptor()],
+        {'app-studio/icon': hash},
+        base,
+        '9',
+        'credential',
+      ),
+      throwsFormatException,
+    );
+    transportFailure = true;
+    expect(
+      (await downloadPackaging(
+        [descriptor()],
+        {'app-studio/icon': hash},
+        base,
+        '9',
+        'credential',
+      ))['app-studio/icon'],
+      bytes,
+    );
+  });
   test('index cannot escape or traverse symlinks and verifies exact refs', () {
     final temp = Directory.systemTemp.createTempSync('runall-resource-');
     addTearDown(() => temp.deleteSync(recursive: true));
