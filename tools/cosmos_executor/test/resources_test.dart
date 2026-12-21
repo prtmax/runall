@@ -75,6 +75,16 @@ void main() {
       await request.response.close();
     });
     addTearDown(server.close);
+    final captureServer = await HttpServer.bind(
+      InternetAddress.loopbackIPv4,
+      0,
+    );
+    var captureRequests = 0;
+    captureServer.listen((request) async {
+      captureRequests++;
+      await request.response.close();
+    });
+    addTearDown(captureServer.close);
     final base = Uri.parse(
       'http://127.0.0.1:${server.port}/internal/build-runs',
     );
@@ -117,14 +127,21 @@ void main() {
     );
     await expectLater(
       downloadPackaging(
-        [descriptor()],
+        [
+          {
+            ...descriptor(),
+            'url':
+                'http://127.0.0.1:${captureServer.port}/unexpected/$hash?ref=app-studio%2Ficon',
+          },
+        ],
         {'app-studio/icon': hash},
-        Uri.parse('https://external.test/internal/build-runs'),
+        base,
         '9',
         'credential',
       ),
       throwsFormatException,
     );
+    expect(captureRequests, 0);
     await expectLater(
       downloadPackaging(
         [
