@@ -8,7 +8,7 @@ import 'resources.dart';
 import 'private_git_dependencies.dart';
 import 'plist.dart';
 
-void runCommand(List<String> args) {
+Future<void> runCommand(List<String> args) async {
   if (args.isEmpty) fail('executor command is required');
   final a = args.skip(1).toList();
   switch (args.first) {
@@ -29,7 +29,18 @@ void runCommand(List<String> args) {
             : 'no',
       );
     case 'package-response':
-      packageResponse(a[0], a[1], a[2], a[3]);
+      final env = Platform.environment;
+      final fixture =
+          (env['COSMOS_BUILD_PACKAGING_RESOURCES_FILE'] ?? '').isNotEmpty;
+      await packageResponse(
+        a[0],
+        a[1],
+        a[2],
+        a[3],
+        base: fixture ? null : Uri.parse(env['COSMOS_BUILD_SPEC_URL']!),
+        runId: a[4],
+        credential: env['COSMOS_BUILD_CREDENTIAL'] ?? '',
+      );
     case 'stage':
       writeResources(
         a[2],

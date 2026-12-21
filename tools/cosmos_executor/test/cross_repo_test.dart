@@ -38,7 +38,7 @@ void main() {
         ? 'Set COSMOS_ROOT for cross-repository validation'
         : false,
   );
-  test('prepare verifies, stages and assembles Android/iOS and multi-style inputs', () {
+  test('prepare verifies, stages and assembles Android/iOS and multi-style inputs', () async {
     final cases = readJson(
       '$orion/tools/rigel_build/test/fixtures/assembly.json',
     ) as List<dynamic>;
@@ -80,7 +80,7 @@ void main() {
       }
       writeJson('${temp.path}/spec.json', spec);
       writeJson('${temp.path}/response.json', payload);
-      packageResponse(
+      await packageResponse(
         '${temp.path}/spec.json',
         '${temp.path}/response.json',
         '${temp.path}/prepared',
