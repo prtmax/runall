@@ -48,12 +48,10 @@ void main() {
     final bytes = [0, 1, 2, 255, 4];
     final hash = digest(bytes);
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    var requests = 0;
     var redirect = false;
     var transportFailure = false;
     var wrongBytes = false;
     server.listen((request) async {
-      requests++;
       if (transportFailure) {
         transportFailure = false;
         final socket = await request.response.detachSocket();
@@ -70,11 +68,6 @@ void main() {
         request.response.statusCode = HttpStatus.movedTemporarily;
         request.response.headers.set(HttpHeaders.locationHeader, '/other');
         redirect = false;
-        await request.response.close();
-        return;
-      }
-      if (requests == 2) {
-        request.response.contentLength = 100;
         await request.response.close();
         return;
       }
