@@ -103,6 +103,25 @@ void main() {
       ),
       {'app-studio/icon': bytes},
     );
+    final prefixedBase = Uri.parse(
+      'http://127.0.0.1:${server.port}/api/v1/runtime/internal/build-runs',
+    );
+    expect(
+      await downloadPackaging(
+        [
+          {
+            ...descriptor(),
+            'url':
+                '${prefixedBase.path}/9/packaging-resources/$hash?ref=app-studio%2Ficon',
+          },
+        ],
+        {'app-studio/icon': hash},
+        prefixedBase,
+        '9',
+        'credential',
+      ),
+      {'app-studio/icon': bytes},
+    );
     await expectLater(
       downloadPackaging(
         [descriptor()],
