@@ -31,7 +31,7 @@ void main() {
           checkouts++;
         }
       }
-      expect(checkouts, 7);
+      expect(checkouts, 9);
     },
   );
   test(
