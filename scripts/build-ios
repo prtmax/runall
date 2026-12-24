@@ -59,6 +59,10 @@ generate_frozen_release "$gen_dir"
 pbxproj="${APP_DIR}/ios/Runner.xcodeproj/project.pbxproj"
 if [[ -f "$pbxproj" ]]; then
   perl -0777 -pi -e 's/PRODUCT_BUNDLE_IDENTIFIER = \$\(IOS_BUNDLE_ID\);/PRODUCT_BUNDLE_IDENTIFIER = "\$(IOS_BUNDLE_ID)";/g' "$pbxproj"
+  # Unsigned builds refuse signing material; Xcode rejects CODE_SIGN_ENTITLEMENTS
+  # without a Development Team even under --no-codesign. sign-ios applies the
+  # verified provisioning profile entitlements during codesign.
+  perl -0777 -pi -e 's/^[ \t]*CODE_SIGN_ENTITLEMENTS\s*=[^\n]*\n//mg' "$pbxproj"
 fi
 bundle_id="$FROZEN_BUNDLE_ID"
 display_name="$FROZEN_DISPLAY_NAME"
