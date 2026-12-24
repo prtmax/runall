@@ -88,10 +88,10 @@ build_log="${gen_dir}/flutter-build-ios.log"
 if ! (cd "$APP_DIR" && "$RUNALL_FLUTTER" build ios --release --no-codesign --verbose \
   --build-name "$version_name" --build-number "$version_code" \
   --dart-define-from-file "$gen_dir/dart-defines.json") >"$build_log" 2>&1; then
-  log "flutter build ios failed; matching Xcode/signing errors:"
-  grep -iE "error:|Signing for|Code Signing|Provisioning|requires a development team|BUILD FAILED" "$build_log" | tail -n 80 >&2 || true
-  log "flutter build ios log tail:"
-  tail -n 80 "$build_log" >&2 || true
+  log "flutter build ios failed; build_hooks / PhaseScriptExecution context:"
+  grep -B 120 -A 10 -E "Target build_hooks failed|Building native assets failed|Command PhaseScriptExecution failed" "$build_log" | tail -n 160 >&2 || true
+  log "flutter build ios failed; matching Xcode/signing/exception lines:"
+  grep -iE "error:|exception:|Signing for|Code Signing|requires a development team|BUILD FAILED" "$build_log" | grep -v "PROVISIONING_PROFILE_" | tail -n 80 >&2 || true
   exit 1
 fi
 tail -n 20 "$build_log"
