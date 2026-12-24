@@ -3,7 +3,7 @@
 
 multipart_threshold=$((32 * 1024 * 1024))
 multipart_part_size=$((16 * 1024 * 1024))
-multipart_parallelism=3
+multipart_parallelism=6
 multipart_workers=()
 multipart_abort_body=''
 
@@ -51,7 +51,7 @@ multipart_put_part() {
     url="$(jq -er '.url' "$grant")" || return 1
     limit=$((deadline - SECONDS))
     (( limit > 0 )) || break
-    if (( limit > 120 )); then limit=120; fi
+    if (( limit > 180 )); then limit=180; fi
 
     rc=0
     status="$(curl --disable --silent --http1.1 --proto '=https' \
@@ -102,9 +102,9 @@ multipart_put_part() {
 upload_multipart_artifact() {
   local size="$1" request="$2" grant="$workdir/multipart.json"
   local upload_id count part status complete_body
-  # Leave time in the 20-minute finalize job for both Android artifacts,
+  # Leave time in the 30-minute finalize job for both Android artifacts,
   # completion, abort, and the result callback.
-  local deadline=$((SECONDS + 420))
+  local deadline=$((SECONDS + 900))
   local -a etags=()
 
   finalize_post_json "$BUILD_RUN_ID" "$authorize_url/multipart" "$request" "$grant" \
