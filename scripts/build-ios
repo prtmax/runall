@@ -64,6 +64,12 @@ if [[ -f "$pbxproj" ]]; then
   # verified provisioning profile entitlements during codesign.
   perl -0777 -pi -e 's/^[ \t]*CODE_SIGN_ENTITLEMENTS\s*=[^\n]*\n//mg' "$pbxproj"
 fi
+podfile="${APP_DIR}/ios/Podfile"
+if [[ -f "$podfile" ]]; then
+  # Xcode 14+ requires a Development Team on CocoaPods resource bundle targets
+  # even under --no-codesign unless CODE_SIGNING_ALLOWED is disabled on pod targets.
+  perl -0777 -pi -e 's/(flutter_additional_ios_build_settings\(target\)\n)/$1    target.build_configurations.each { |c| c.build_settings["CODE_SIGNING_ALLOWED"] = "NO"; c.build_settings["CODE_SIGNING_REQUIRED"] = "NO"; c.build_settings["EXPANDED_CODE_SIGN_IDENTITY"] = "" }\n/g' "$podfile"
+fi
 bundle_id="$FROZEN_BUNDLE_ID"
 display_name="$FROZEN_DISPLAY_NAME"
 version_name="$FROZEN_VERSION_NAME"
@@ -78,9 +84,17 @@ fi
 export IOS_BUNDLE_ID="$bundle_id"
 export APP_DISPLAY_NAME="$display_name"
 (cd "$APP_DIR" && "$RUNALL_FLUTTER" pub get)
-(cd "$APP_DIR" && "$RUNALL_FLUTTER" build ios --release --no-codesign \
+build_log="${gen_dir}/flutter-build-ios.log"
+if ! (cd "$APP_DIR" && "$RUNALL_FLUTTER" build ios --release --no-codesign --verbose \
   --build-name "$version_name" --build-number "$version_code" \
-  --dart-define-from-file "$gen_dir/dart-defines.json")
+  --dart-define-from-file "$gen_dir/dart-defines.json") >"$build_log" 2>&1; then
+  log "flutter build ios failed; matching Xcode/signing errors:"
+  grep -iE "error:|Signing for|Code Signing|Provisioning|requires a development team|BUILD FAILED" "$build_log" | tail -n 80 >&2 || true
+  log "flutter build ios log tail:"
+  tail -n 80 "$build_log" >&2 || true
+  exit 1
+fi
+tail -n 20 "$build_log"
 
 app_path="${APP_DIR}/build/ios/iphoneos/Runner.app"
 if [[ ! -d "$app_path" || -L "$app_path" ]]; then
