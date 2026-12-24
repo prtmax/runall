@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   sign-ios:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 25
     env:
       BUILD_RUN_ID: ${{ inputs.build_run_id }}
