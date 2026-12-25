@@ -84,7 +84,7 @@ stage_ios_swift_library() {
     log "invalid Swift library name: $name"
     return 1
   fi
-  for runtime in "$root/swift-5.0/iphoneos/$name" "$root/swift/iphoneos/$name"; do
+  for runtime in "$root/swift-5.0/iphoneos/$name" "$root/swift/iphoneos/$name" "$root"/swift-*/iphoneos/"$name"; do
     [[ -s "$runtime" ]] || continue
     if copy_ios_swift_slices "$runtime" "$binary" "$destination" && [[ -s "$destination" ]]; then
       return 0
