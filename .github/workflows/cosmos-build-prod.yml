@@ -172,7 +172,7 @@ jobs:
   build-ios:
     needs: prepare
     if: always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.has_ios == 'true'
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 60
     strategy:
       fail-fast: false
