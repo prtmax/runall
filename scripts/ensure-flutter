@@ -78,18 +78,8 @@ install_fvm() {
   }
 }
 
-resolve_pinned_binaries() {
+find_cached_binaries() {
   local version="$1" root candidate
-  if [[ -n "${RUNALL_FLUTTER:-}" || -n "${RUNALL_DART:-}" ]]; then
-    [[ -x "${RUNALL_FLUTTER:-}" && -x "${RUNALL_DART:-}" ]] || {
-      log "RUNALL_FLUTTER and RUNALL_DART must both be executable when preset"
-      exit 1
-    }
-    printf '%s\n%s\n' "$RUNALL_FLUTTER" "$RUNALL_DART"
-    return 0
-  fi
-  install_fvm >&2
-  fvm install "$version" >&2
   for root in "${FVM_CACHE_PATH:-}" "${FVM_CACHE_PATH:+${FVM_CACHE_PATH%/}/versions}" "${HOME}/fvm/versions" "${HOME}/.fvm/versions" "${XDG_CACHE_HOME:-${HOME}/.cache}/fvm/versions"; do
     [[ -n "$root" ]] || continue
     candidate="${root%/}/${version}/bin/flutter"
@@ -98,6 +88,27 @@ resolve_pinned_binaries() {
       return 0
     fi
   done
+  return 1
+}
+
+resolve_pinned_binaries() {
+  local version="$1"
+  if [[ -n "${RUNALL_FLUTTER:-}" || -n "${RUNALL_DART:-}" ]]; then
+    [[ -x "${RUNALL_FLUTTER:-}" && -x "${RUNALL_DART:-}" ]] || {
+      log "RUNALL_FLUTTER and RUNALL_DART must both be executable when preset"
+      exit 1
+    }
+    printf '%s\n%s\n' "$RUNALL_FLUTTER" "$RUNALL_DART"
+    return 0
+  fi
+  if find_cached_binaries "$version"; then
+    return 0
+  fi
+  install_fvm >&2
+  fvm install "$version" >&2
+  if find_cached_binaries "$version"; then
+    return 0
+  fi
   log "pinned Flutter SDK was not installed"
   exit 1
 }

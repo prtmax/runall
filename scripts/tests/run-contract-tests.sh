@@ -314,6 +314,18 @@ MOCK_FLUTTER_SRC_DIR="$work/flutter-bin" HOME="$work/fvm-home" PATH="$work/no-fv
 grep -q "fvm/versions/3.41.2/bin/flutter" "$work/fvm-noisy.env"
 grep -q "fvm/versions/3.41.2/bin/dart" "$work/fvm-noisy.env"
 
+# Warm Flutter SDK cache hit skips FVM installation completely
+cat > "$work/fvm-install-fail.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "should not install fvm on warm Flutter SDK cache hit" >&2
+exit 99
+EOF
+chmod +x "$work/fvm-install-fail.sh"
+HOME="$work/fvm-home" PATH="$work/no-fvm-bin:/usr/bin:/bin" RUNALL_FVM_INSTALL_SCRIPT="$work/fvm-install-fail.sh" \
+  "${ROOT_DIR}/scripts/ensure-flutter" --spec "$work/flutter-spec.json" --workspace "$work/flutter-ws" --env-file "$work/fvm-cached.env"
+grep -q "fvm/versions/3.41.2/bin/flutter" "$work/fvm-cached.env"
+grep -q "fvm/versions/3.41.2/bin/dart" "$work/fvm-cached.env"
+
 log "contract: OIDC exchange sends run-bound token and persists only stage credential"
 node "${ROOT_DIR}/scripts/tests/oidc-exchange-retry.test.cjs"
 bash "${ROOT_DIR}/scripts/tests/ios-signing-compatibility.sh"
