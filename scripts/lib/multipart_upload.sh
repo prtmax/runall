@@ -133,10 +133,19 @@ upload_multipart_artifact() {
       wait_for_multipart_workers || return 1
     fi
   done
-  complete_body="$(jq -cs --arg uploadId "$upload_id" '{uploadId: $uploadId, parts: .}' "${etags[@]}")" || return 1
+  complete_body="$(jq -cs --argjson request "$request" --arg uploadId "$upload_id" \
+    '$request + {uploadId: $uploadId, parts: .}' "${etags[@]}")" || return 1
   # An ambiguous response can be retried with the same manifest. Mercury
   # can recover an object that OSS assembled before the response was lost.
-  finalize_post_json "$BUILD_RUN_ID" "$multipart_url/complete" "$complete_body" "$workdir/complete.json" \
-    --max-time 60 --retry 1 --retry-max-time 65 || return 1
+  if ! finalize_post_json "$BUILD_RUN_ID" "$multipart_url/complete" "$complete_body" "$workdir/complete.json" \
+    --max-time 60 --retry 1 --retry-max-time 65; then
+    jq -e '.status == 422 and (.errors | length > 0) and all(.errors[];
+      .reason == "unexpected property" and (.path | test("^body[.](target|fileName|contentType|byteSize|sha256)$")))' \
+      "$workdir/complete.json" >/dev/null || return 1
+    log "retrying with Mercury session-only multipart completion schema"
+    complete_body="$(jq -c '{uploadId, parts}' <<< "$complete_body")" || return 1
+    finalize_post_json "$BUILD_RUN_ID" "$multipart_url/complete" "$complete_body" "$workdir/complete.json" \
+      --max-time 60 --retry 1 --retry-max-time 65 || return 1
+  fi
   multipart_abort_body=''
 }

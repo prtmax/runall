@@ -31,7 +31,7 @@ async function buildSpec(directory) {
 }
 
 async function invoke(script, args, env) {
-  const child = spawn(path.join(scripts, script), args, {
+  const child = spawn(path.resolve(scripts, script), args, {
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
     signal: AbortSignal.timeout(45_000),
@@ -85,13 +85,22 @@ async function fixtureServer(directory) {
       assert.equal(url.searchParams.get('signature'), signedMarker);
       const part = Number(url.searchParams.get('partNumber'));
       const length = part ? Math.min(partSize, plan.artifact.length - (part - 1) * partSize) : plan.artifact.length;
-      const checksumExpected = plan.partHashes.get(part);
+      const received = [];
       assert.equal(Number(req.headers['content-length']), length);
       assert.equal(req.headers['content-type'], part ? 'application/octet-stream' : plan.contentType);
       if (part) assert.equal(url.searchParams.get('uploadId'), uploadId);
       const hash = createHash('md5');
-      for await (const chunk of req) hash.update(chunk);
-      assert.equal(hash.digest('hex'), checksumExpected, 'part must be the exact file slice');
+      for await (const chunk of req) {
+        hash.update(chunk);
+        if (plan.bundle) received.push(chunk);
+      }
+      const checksumExpected = hash.digest('hex');
+      if (plan.bundle) {
+        plan.bundle[part ? part - 1 : 0] = Buffer.concat(received);
+        plan.partHashes.set(part, checksumExpected);
+      } else {
+        assert.equal(checksumExpected, plan.partHashes.get(part), 'part must be the exact file slice');
+      }
       requests.push({ pathname, part });
       const attempt = (puts.get(part) ?? 0) + 1;
       puts.set(part, attempt);
@@ -152,12 +161,20 @@ async function fixtureServer(directory) {
     }
     assert.match(auth, /^Bearer (expired-credential|fresh-credential-\d+)$/);
     if (pathname === basePath + '/events') return json(res, 200);
+    if (pathname === basePath + '/sign-results') return json(res, 200);
     if (pathname === artifactPath || pathname === artifactPath + '/multipart') {
-      assert.deepEqual(body, {
-        target: 'apk', fileName: 'app.apk', contentType: plan.contentType,
-        byteSize: plan.artifact.length, sha256: checksum(plan.artifact),
-      });
-      const grant = { ...body, objectKey: 'native/900/apk/app.apk', status: plan.status ?? 'authorized' };
+      if (plan.bundle) {
+        plan.artifact = { length: body.byteSize };
+        plan.partHashes = new Map();
+      } else {
+        const target = plan.target ?? 'apk';
+        assert.deepEqual(body, {
+          target, fileName: `app.${target}`, contentType: plan.contentType,
+          byteSize: plan.artifact.length, sha256: checksum(plan.artifact),
+        });
+      }
+      plan.metadata = body;
+      const grant = { ...body, objectKey: `native/900/${body.target}/${body.fileName}`, status: plan.status ?? 'authorized' };
       if (grant.status !== 'authorized') return json(res, 200, grant);
       if (pathname.endsWith('/multipart')) {
         return json(res, 200, {
@@ -186,7 +203,11 @@ async function fixtureServer(directory) {
     if (pathname === artifactPath + '/apk/multipart/complete') {
       assert.equal(active, 0, 'complete must wait for every upload');
       assert.equal(body.uploadId, uploadId);
-      assert.deepEqual(body.parts, [...plan.partHashes].filter(([n]) => n > 0)
+      if (plan.sessionOnly && body.fileName) {
+        return json(res, 422, { status: 422, errors: [{ path: 'body.fileName', reason: 'unexpected property' }] });
+      }
+      assert.deepEqual(body, { ...(plan.sessionOnly ? {} : plan.metadata), uploadId, parts: body.parts });
+      assert.deepEqual(body.parts, [...plan.partHashes].filter(([n]) => n > 0).sort(([left], [right]) => left - right)
         .map(([partNumber, hash]) => ({ partNumber, etag: '"' + hash + '"' })));
       const alreadyAssembled = assembled;
       assembled = true;
@@ -197,11 +218,9 @@ async function fixtureServer(directory) {
       assert.deepEqual(body, { uploadId });
       return json(res, 200, { status: 'aborted' });
     }
-    if (pathname === artifactPath + '/apk/complete') {
+    if (pathname === `${artifactPath}/${plan.metadata?.target}/complete`) {
       assert.equal(puts.get(0), 1);
-      assert.equal(body.objectKey, 'native/900/apk/app.apk');
-      assert.equal(body.sha256, checksum(plan.artifact));
-      assert.equal(body.status, 'authorized');
+      assert.deepEqual(body, { ...plan.metadata, status: 'authorized', objectKey: `native/900/${body.target}/${body.fileName}` });
       return json(res, 200);
     }
     assert.fail('unexpected request ' + pathname);
@@ -270,7 +289,7 @@ async function main() {
     const upload = async (options) => {
       await writeFile(artifactPathOnDisk, options.artifact);
       server.reset(options);
-      const result = await invoke('upload-artifacts', ['--spec', spec, '--artifact', artifactPathOnDisk, '--target', 'apk'], server.env);
+      const result = await invoke('upload-artifacts', ['--spec', spec, '--artifact', artifactPathOnDisk, '--target', 'apk', '--raw'], server.env);
       return { ...result, ...server.result() };
     };
     const complete = artifactPath + '/apk/multipart/complete';
@@ -310,6 +329,66 @@ async function main() {
       assert.equal(result.code === 0, status === 'verifying', result.log);
       assert.equal(result.puts.size, 0);
       assert.equal(calls(result, abort).length, 0);
+    }
+
+    for (const target of ['apk', 'aab', 'ipa']) {
+      const fileName = `app.${target}`;
+      const file = path.join(directory, fileName);
+      const raw = target === 'apk' ? large : small;
+      const certSha256 = 'ab'.repeat(32);
+      const args = ['--spec', spec, '--artifact', file, '--target', target];
+      const contentType = target === 'apk' ? 'application/vnd.android.package-archive' : 'application/octet-stream';
+      await writeFile(file, small);
+      server.reset({ target, artifact: small, contentType });
+      result = await invoke('upload-artifacts', args, server.env);
+      assert.notEqual(result.code, 0, 'missing receipt must not silently enable raw mode');
+      assert.equal(server.result().requests.length, 0);
+      result = await invoke('upload-artifacts', [...args, '--raw'], server.env);
+      assert.equal(result.code, 0, result.log);
+      assert.equal(calls(server.result(), `${artifactPath}/${target}/complete`).length, 1);
+      await writeFile(file, raw);
+      const bundle = [];
+      server.reset({ bundle, contentType: 'application/zip', sessionOnly: target === 'apk' });
+      const sign = await invoke('/bin/bash', ['-c',
+        'source "$1"; report_sign_result "$2" com.example.native 1.0.0 1 "$3" "$4"',
+        'sign', path.join(scripts, 'lib/common.sh'), target, certSha256, file], server.env);
+      assert.equal(sign.code, 0, sign.log);
+      const receipt = calls(server.result(), basePath + '/sign-results')[0].body;
+      assert.deepEqual(receipt, { target, packageName: 'com.example.native', versionName: '1.0.0',
+        versionCode: 1, certSha256, byteSize: raw.length, sha256: checksum(raw) });
+      result = await invoke('upload-artifacts', args, server.env);
+      const outcome = server.result();
+      assert.equal(result.code, 0, result.log);
+      const bytes = Buffer.concat(bundle);
+      const endpoint = target === 'apk' ? artifactPath + '/multipart' : artifactPath;
+      const metadata = { target, fileName: fileName + '.zip', contentType: 'application/zip',
+        byteSize: bytes.length, sha256: checksum(bytes) };
+      assert.deepEqual(calls(outcome, endpoint)[0].body, metadata);
+      if (target === 'apk') {
+        const completions = calls(outcome, complete);
+        assert.equal(completions.length, 2);
+        assert.deepEqual(completions[0].body, { ...metadata, ...completions[1].body });
+      } else {
+        assert.equal(calls(outcome, `${artifactPath}/${target}/complete`).length, 1);
+      }
+      const zip = file + '.zip';
+      await writeFile(zip, bytes);
+      assert.equal(execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }), `manifest.yml\n${fileName}\n`);
+      assert.deepEqual(execFileSync('unzip', ['-p', zip, fileName], { maxBuffer: raw.length + 1024 }), raw);
+      const manifest = JSON.parse(execFileSync('unzip', ['-p', zip, 'manifest.yml']));
+      assert.ok(Number.isFinite(Date.parse(manifest.createdAt)));
+      assert.deepEqual(manifest, { schemaVersion: 1, platform: target === 'ipa' ? 'ios' : 'android',
+        packageName: receipt.packageName, versionName: receipt.versionName, buildNumber: '1',
+        buildRunId: '900', createdAt: manifest.createdAt, artifacts: [{ target, path: fileName, fileName,
+          contentType,
+          byteSize: raw.length, sha256: receipt.sha256, signing: { certSha256 } }] });
+      server.reset({});
+      result = await invoke('upload-artifacts', [...args, '--file-name', `../${fileName}`], server.env);
+      assert.notEqual(result.code, 0);
+      await writeFile(file, 'changed');
+      result = await invoke('upload-artifacts', args, server.env);
+      assert.notEqual(result.code, 0);
+      assert.equal(server.result().requests.length, 0);
     }
 
     for (const status of ['succeeded', 'failed']) {

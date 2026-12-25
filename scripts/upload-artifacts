@@ -7,6 +7,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "${ROOT_DIR}/scripts/lib/common.sh"
 source "${ROOT_DIR}/scripts/lib/finalize_http.sh"
 source "${ROOT_DIR}/scripts/lib/multipart_upload.sh"
+source "${ROOT_DIR}/scripts/lib/artifact_bundle.sh"
 
 usage() {
   cat <<'EOF'
@@ -14,7 +15,8 @@ Usage: upload-artifacts --spec <path> --artifact <file> --target <apk|aab|ipa> [
 
 Options:
   --file-name   Object file name (default: basename of artifact)
-  --content-type  MIME type
+  --raw         Upload the signed package without a ZIP wrapper
+  --content-type  MIME type for raw uploads
 
 Environment:
   COSMOS_BUILD_CREDENTIAL
@@ -28,12 +30,14 @@ ARTIFACT=""
 TARGET=""
 FILE_NAME=""
 CONTENT_TYPE=""
+raw=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --spec) SPEC="$2"; shift 2 ;;
     --artifact) ARTIFACT="$2"; shift 2 ;;
     --target) TARGET="$2"; shift 2 ;;
+    --raw) raw=true; shift ;;
     --file-name) FILE_NAME="$2"; shift 2 ;;
     --content-type) CONTENT_TYPE="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
@@ -69,6 +73,23 @@ case "$TARGET" in
   ipa) [[ "$FILE_NAME" == *.ipa ]] || { log "ipa file name rejected"; exit 1; } ;;
 esac
 
+workdir="$(mktemp -d)"
+cleanup() {
+  trap '' INT TERM
+  abort_multipart_upload
+  rm -rf -- "$workdir"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if [[ "$raw" == false ]]; then
+  create_artifact_bundle "$ARTIFACT" "$FILE_NAME" "$TARGET" "$workdir"
+  ARTIFACT="$workdir/bundle.zip"
+  FILE_NAME+=".zip"
+  CONTENT_TYPE="application/zip"
+fi
+
 size="$(wc -c <"$ARTIFACT" | tr -d ' ')"
 sha256="$(sha256_file "$ARTIFACT")"
 if [[ ! "$size" =~ ^[1-9][0-9]*$ ]]; then
@@ -91,15 +112,6 @@ fi
 upload_base="${COSMOS_BUILD_ARTIFACT_UPLOAD_URL%/}"
 authorize_url="${upload_base}/build-runs/${BUILD_RUN_ID}/artifact-uploads"
 multipart_url="${authorize_url}/${TARGET}/multipart"
-workdir="$(mktemp -d)"
-cleanup() {
-  trap '' INT TERM
-  abort_multipart_upload
-  rm -rf -- "$workdir"
-}
-trap cleanup EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
 
 request_body="$(jq -n \
   --arg target "$TARGET" \
