@@ -13,6 +13,11 @@ on:
         description: Comma-separated platform run ids (defaults to build_run_id)
         required: false
         type: string
+      macos_runner:
+        description: macOS runner label for iOS compile jobs
+        required: false
+        default: macos-26-intel
+        type: string
 
 # Compile must not receive id-token. Sensitive jobs opt in below.
 permissions:
@@ -172,7 +177,7 @@ jobs:
   build-ios:
     needs: prepare
     if: always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.has_ios == 'true'
-    runs-on: macos-26-intel
+    runs-on: ${{ inputs.macos_runner || 'macos-26-intel' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -229,6 +234,18 @@ jobs:
           path: ~/.pub-cache
           key: pub-${{ runner.os }}-${{ hashFiles('workspace/**/pubspec.lock') }}
           restore-keys: pub-${{ runner.os }}-
+      - name: Restore CocoaPods cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: cocoapods-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workspace/**/Podfile.lock') }}
+          restore-keys: cocoapods-${{ runner.os }}-${{ runner.arch }}-
+      - name: Restore Colorocket native cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/Library/Caches/colorocket
+          key: colorocket-${{ runner.os }}-${{ hashFiles('workspace/**/pubspec.lock') }}
+          restore-keys: colorocket-${{ runner.os }}-
 
       - name: Select Xcode 26 toolchain
         shell: bash
