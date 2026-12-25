@@ -84,6 +84,62 @@ fi
 export IOS_BUNDLE_ID="$bundle_id"
 export APP_DISPLAY_NAME="$display_name"
 (cd "$APP_DIR" && "$RUNALL_FLUTTER" pub get)
+
+# colorocket <= 2.3.0's Dart build hook looks for `libcolorocket.a` in the
+# ios-arm64 xcframework slice, while the release zip ships `libcolorocket-ios-arm64.a`.
+# Pre-populate the verified local cache from the SHA256SUMS-verified release zip.
+prime_colorocket_ios_cache() {
+  local lockfile=""
+  if [[ -f "${APP_DIR}/pubspec.lock" ]]; then
+    lockfile="${APP_DIR}/pubspec.lock"
+  elif [[ -f "${WORKSPACE}/pubspec.lock" ]]; then
+    lockfile="${WORKSPACE}/pubspec.lock"
+  else
+    return 0
+  fi
+  local ver
+  ver="$(awk '
+    /^  colorocket:$/ { in_pkg = 1; next }
+    in_pkg && /^  [^ ]/ { in_pkg = 0 }
+    in_pkg && /version:/ { gsub(/["'\'' ]/, "", $2); print $2; exit }
+  ' "$lockfile")"
+  [[ -n "$ver" ]] || return 0
+  local dest="${HOME}/Library/Caches/colorocket/v${ver}/moxcms/ios-ios-arm64"
+  if [[ -f "${dest}/.complete" && -f "${dest}/libcolorocket.a" ]]; then
+    return 0
+  fi
+  log "priming verified colorocket v${ver} ios-arm64 native cache"
+  local tmpd
+  tmpd="$(mktemp -d)"
+  local base_url="https://github.com/prtmax/colorocket/releases/download/v${ver}"
+  if ! curl -fsSL --retry 3 "${base_url}/SHA256SUMS" -o "${tmpd}/SHA256SUMS" \
+    || ! curl -fsSL --retry 3 "${base_url}/Colorocket.xcframework.zip" -o "${tmpd}/Colorocket.xcframework.zip"; then
+    rm -rf "$tmpd"
+    log "failed to download colorocket v${ver} xcframework release"
+    return 1
+  fi
+  local expected_sha actual_sha
+  expected_sha="$(awk '$2 == "Colorocket.xcframework.zip" || $2 == "*Colorocket.xcframework.zip" { print tolower($1); exit }' "${tmpd}/SHA256SUMS")"
+  actual_sha="$(shasum -a 256 "${tmpd}/Colorocket.xcframework.zip" | awk '{ print tolower($1) }')"
+  if [[ -z "$expected_sha" || "$actual_sha" != "$expected_sha" ]]; then
+    rm -rf "$tmpd"
+    log "colorocket v${ver} Colorocket.xcframework.zip SHA-256 mismatch"
+    return 1
+  fi
+  mkdir -p "$dest"
+  if ! unzip -p "${tmpd}/Colorocket.xcframework.zip" "Colorocket.xcframework/ios-arm64/libcolorocket-ios-arm64.a" >"${dest}/libcolorocket.a" \
+    || [[ ! -s "${dest}/libcolorocket.a" ]]; then
+    rm -rf "$tmpd" "${dest}/libcolorocket.a"
+    log "failed to extract ios-arm64 static library from Colorocket.xcframework.zip"
+    return 1
+  fi
+  local lib_sha
+  lib_sha="$(shasum -a 256 "${dest}/libcolorocket.a" | awk '{ print tolower($1) }')"
+  printf '%s\nlibcolorocket.a\n' "$lib_sha" >"${dest}/.complete"
+  rm -rf "$tmpd"
+}
+prime_colorocket_ios_cache
+
 build_log="${gen_dir}/flutter-build-ios.log"
 if ! (cd "$APP_DIR" && "$RUNALL_FLUTTER" build ios --release --no-codesign --verbose \
   --build-name "$version_name" --build-number "$version_code" \
