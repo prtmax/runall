@@ -172,7 +172,7 @@ jobs:
   build-ios:
     needs: prepare
     if: always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.has_ios == 'true'
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -229,6 +229,16 @@ jobs:
           path: ~/.pub-cache
           key: pub-${{ runner.os }}-${{ hashFiles('workspace/**/pubspec.lock') }}
           restore-keys: pub-${{ runner.os }}-
+
+      - name: Select Xcode 26 toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcode_app="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)"
+          test -n "$xcode_app"
+          sudo xcode-select -s "${xcode_app}/Contents/Developer"
+          xcodebuild -version
+          xcrun swift --version
 
       - name: Install pinned Flutter
         shell: bash
