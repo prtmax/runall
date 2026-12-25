@@ -157,8 +157,22 @@ pins still on the old revision. Deploy both exact workflow path/SHA pairs in
 Mercury's stage allowlist, including any GitOps overrides, before repinning the
 caller. Retire the old pairs after in-flight jobs and the rollback window drain.
 
+Finalize uploads one stored ZIP per signed package (`app-release.apk.zip`,
+`app-release.aab.zip` or `Runner.ipa.zip`). Signing posts the raw package facts
+and saves them with the run ID and timestamp in `<package>.sign.json` alongside
+the package in the signed Actions artifact. Finalize checks the receipt against
+the package and run before creating a root `manifest.yml` (schema version 1,
+JSON-compatible YAML) and the original package. The receipt is not uploaded to
+object storage. Stable ZIP metadata keeps retries for the same receipt identical.
+Pass `--raw` to `scripts/upload-artifacts` to upload the unwrapped package
+instead, including older packages without receipts. Missing or inconsistent
+receipts never silently switch the default to raw. ZIP creation requires `zip`.
+
 Finalize uses single PUT below 32 MiB and uploads larger artifacts as 16 MiB
-parts with up to three concurrent transfers. It renews part URLs on retry and
+parts with up to six concurrent transfers. Authorization and completion describe
+the uploaded object. If Mercury explicitly rejects those metadata fields as
+unknown on multipart completion, Runall retries with just the authorized
+session ID and part list. It renews part URLs on retry and
 aborts a failed session before reporting the result. Each finalize command can
 exchange fresh GitHub OIDC on a 401 and replay that request once. Deploy and
 verify Mercury's multipart endpoints and OSS operations in every serving region

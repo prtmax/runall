@@ -285,16 +285,13 @@ report_sign_result() {
   assert_non_empty "COSMOS_BUILD_CREDENTIAL" "${COSMOS_BUILD_CREDENTIAL:-}"
   assert_non_empty "BUILD_RUN_ID" "${BUILD_RUN_ID:-}"
   [[ -f "$artifact" ]] || { log "signed artifact missing"; exit 1; }
-  local cert_hex size digest
+  local cert_hex size digest receipt
   cert_hex="$(normalize_sha256 "$cert")"
   size="$(wc -c <"$artifact" | tr -d ' ')"
   digest="$(sha256_file "$artifact")"
   require_cmd curl
   require_cmd jq
-  curl "${PLATFORM_CURL_ARGS[@]}" --fail -sS -X POST \
-    -H "Authorization: Bearer ${COSMOS_BUILD_CREDENTIAL}" \
-    -H 'Content-Type: application/json' \
-    --data-binary "$(jq -n \
+  receipt="$(jq -n \
       --arg target "$target" \
       --arg packageName "$package_name" \
       --arg versionName "$version_name" \
@@ -302,8 +299,14 @@ report_sign_result() {
       --arg certSha256 "$cert_hex" \
       --argjson byteSize "$size" \
       --arg sha256 "$digest" \
-      '{target: $target, packageName: $packageName, versionName: $versionName, versionCode: $versionCode, certSha256: $certSha256, byteSize: $byteSize, sha256: $sha256}')" \
+      '{target: $target, packageName: $packageName, versionName: $versionName, versionCode: $versionCode, certSha256: $certSha256, byteSize: $byteSize, sha256: $sha256}')"
+  curl "${PLATFORM_CURL_ARGS[@]}" --fail -sS -X POST \
+    -H "Authorization: Bearer ${COSMOS_BUILD_CREDENTIAL}" \
+    -H 'Content-Type: application/json' \
+    --data-binary "$receipt" \
     "${COSMOS_BUILD_CALLBACK_URL%/}/build-runs/${BUILD_RUN_ID}/sign-results" >/dev/null
+  jq --arg buildRunId "$BUILD_RUN_ID" '. + {buildRunId: $buildRunId, createdAt: now | todate}' \
+    <<< "$receipt" > "$artifact.sign.json"
 }
 
 # Only execute the executor-owned package, never a source-provided signing tool.
