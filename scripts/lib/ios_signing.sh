@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PKCS#12 compatibility and temporary-keychain identity selection.
+# iOS signing and IPA packaging.
 
 prepare_ios_pkcs12() {
   local directory="$1" password="$2"
@@ -55,4 +55,104 @@ sign_ios_target() {
       return 1
     fi
   fi
+}
+
+copy_ios_swift_slices() {
+  local runtime="$1" binary="$2" destination="$3" arches available arch
+  arches="$(xcrun lipo -archs "$binary")" || return 1
+  available="$(xcrun lipo -archs "$runtime")" || return 1
+  [[ -n "$arches" ]] || return 1
+  if [[ "$available" == "$arches" ]]; then
+    cp "$runtime" "$destination"
+    return
+  fi
+  set --
+  for arch in $arches; do
+    [[ " $available " == *" $arch "* ]] || return 1
+    set -- "$@" -extract "$arch"
+  done
+  if [[ $# == 2 ]]; then
+    xcrun lipo "$runtime" -thin "$2" -output "$destination"
+  else
+    xcrun lipo "$runtime" "$@" -output "$destination"
+  fi
+}
+
+stage_ios_swift_library() {
+  local root="$1" name="$2" binary="$3" destination="$4" runtime
+  if [[ ! "$name" =~ ^libswift[A-Za-z0-9_.-]*\.dylib$ ]]; then
+    log "invalid Swift library name: $name"
+    return 1
+  fi
+  for runtime in "$root/swift-5.0/iphoneos/$name" "$root/swift/iphoneos/$name"; do
+    [[ -s "$runtime" ]] || continue
+    if copy_ios_swift_slices "$runtime" "$binary" "$destination" && [[ -s "$destination" ]]; then
+      return 0
+    fi
+    rm -f "$destination" || return 1
+  done
+  log "no matching iphoneos slices for $name in Xcode toolchain $root"
+  return 1
+}
+
+prepare_ios_swift_support() {
+  local directory="$1" app="$2" executable compiler library name root framework binary
+  local frameworks="$app/Frameworks" support="$directory/SwiftSupport/iphoneos"
+  [[ ! -L "$frameworks" ]] || { log "invalid Frameworks symlink"; return 1; }
+  executable="$(plutil -extract CFBundleExecutable raw -o - "$app/Info.plist")" || return 1
+  [[ -n "$executable" && "$executable" != */* && -f "$app/$executable" ]] || return 1
+  compiler="$(xcrun --find swiftc)" || return 1
+  root="${compiler%/bin/swiftc}/lib"
+  set -- "$app/$executable"
+  for framework in "$frameworks"/*.framework; do
+    [[ -d "$framework" ]] || continue
+    binary="$(plutil -extract CFBundleExecutable raw -o - "$framework/Info.plist")" || return 1
+    [[ -n "$binary" && "$binary" != */* ]] || return 1
+    set -- "$@" "$framework/$binary"
+  done
+  for library in "$frameworks"/*.dylib; do
+    [[ -f "$library" ]] && set -- "$@" "$library"
+  done
+  while [[ $# -gt 0 ]]; do
+    xcrun otool -L "$@" > "$directory/linked.txt" || return 1
+    set --
+    sed -n 's|^[[:space:]]*@rpath/\(libswift[^[:space:]]*\.dylib\)[[:space:]].*|\1|p' "$directory/linked.txt" > "$directory/required.txt" || return 1
+    while IFS= read -r name; do
+      [[ ! -e "$frameworks/$name" && ! -L "$frameworks/$name" ]] || continue
+      mkdir -p "$frameworks" || return 1
+      stage_ios_swift_library "$root" "$name" "$app/$executable" "$frameworks/$name" || return 1
+      set -- "$@" "$frameworks/$name"
+    done < "$directory/required.txt"
+  done
+  for library in "$frameworks"/libswift*.dylib; do
+    [[ ! -L "$library" ]] || { log "invalid Swift library symlink: $library"; return 1; }
+    [[ -f "$library" ]] || continue
+    name="${library##*/}"
+    mkdir -p "$support" || return 1
+    stage_ios_swift_library "$root" "$name" "$library" "$support/$name" || return 1
+  done
+}
+
+verify_ios_swift_support() {
+  local directory="$1" app="$2" archive="$3" library entry
+  for library in "$app"/Frameworks/libswift*.dylib; do
+    [[ -f "$library" ]] || continue
+    entry="SwiftSupport/iphoneos/${library##*/}"
+    if [[ ! -s "$directory/$entry" ]] || ! unzip -p "$archive" "$entry" > "$directory/verified.dylib" ||
+       ! cmp -s "$directory/$entry" "$directory/verified.dylib"; then
+      log "missing or invalid IPA entry: $entry"
+      return 1
+    fi
+  done
+}
+
+package_ios_app() {
+  local directory="$1" app="$2" output="$3" archive="$1/signed.ipa"
+  set -- Payload
+  if [[ -d "$directory/SwiftSupport" ]]; then
+    set -- "$@" SwiftSupport
+  fi
+  (cd "$directory" && zip -qry -y signed.ipa "$@") || return 1
+  verify_ios_swift_support "$directory" "$app" "$archive" || return 1
+  mv "$archive" "$output"
 }
