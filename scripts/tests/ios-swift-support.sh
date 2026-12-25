@@ -8,7 +8,8 @@ trap 'find "$work" -depth -delete' EXIT
 toolchain="$work/Xcode Default/usr"
 legacy="$toolchain/lib/swift-5.0/iphoneos"
 modern="$toolchain/lib/swift/iphoneos"
-mkdir -p "$legacy" "$modern"
+swift62="$toolchain/lib/swift-6.2/iphoneos"
+mkdir -p "$legacy" "$modern" "$swift62"
 
 plutil() {
   cat "$6"
@@ -70,12 +71,13 @@ expect_failure package_ios_app "$directory" "$app" "$directory/invalid.ipa"
 fixture Swan
 mkdir "$libs/Plugin.framework"
 echo Plugin > "$libs/Plugin.framework/Info.plist"
-printf 'arm64\n\t@rpath/libswiftPlugin.dylib (linked)\n' > "$libs/Plugin.framework/Plugin"
+printf 'arm64\n\t@rpath/libswiftPlugin.dylib (linked)\n\t@rpath/libswiftCompatibilitySpan.dylib (linked)\n' > "$libs/Plugin.framework/Plugin"
 expect_failure prepare_ios_swift_support "$directory" "$app"
 printf 'arm64\n\t@rpath/libswiftUI.dylib (linked)\n' > "$modern/libswiftPlugin.dylib"
+printf 'arm64 arm64e\nspan-62\n' > "$swift62/libswiftCompatibilitySpan.dylib"
 prepare_ios_swift_support "$directory" "$app"
 package_ios_app "$directory" "$app" "$ipa"
-for name in libswiftPlugin.dylib libswiftUI.dylib; do
+for name in libswiftPlugin.dylib libswiftUI.dylib libswiftCompatibilitySpan.dylib; do
   unzip -p "$ipa" "Payload/Swan.app/Frameworks/$name" | cmp - "$libs/$name"
   unzip -p "$ipa" "$support/$name" | cmp - "$libs/$name"
 done
