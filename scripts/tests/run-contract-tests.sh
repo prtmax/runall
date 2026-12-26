@@ -595,6 +595,42 @@ if rg -n 'cosmos\.release-build\.v1|generate_release_build|bundled\.json' \
 fi
 
 
+log "contract: signed artifact filename resolution, sanitization, and legacy fallback"
+(
+  # shellcheck source=scripts/lib/artifact_bundle.sh
+  source "${ROOT_DIR}/scripts/lib/artifact_bundle.sh"
+  jq '.appCode = "vividprint" | .buildInput.app.versionName = "0.0.2"' "$work/spec.json" > "$work/appcode-spec.json"
+  [[ "$(resolve_artifact_file_name "$work/appcode-spec.json" apk app-release.apk)" == "vividprint-0.0.2.apk" ]]
+  [[ "$(resolve_artifact_file_name "$work/appcode-spec.json" aab app-release.aab)" == "vividprint-0.0.2.aab" ]]
+  [[ "$(resolve_artifact_file_name "$work/appcode-spec.json" ipa Runner.ipa)" == "vividprint-0.0.2.ipa" ]]
+
+  jq '.appCode = " ../Vivid Print..Pro/ " | .buildInput.app.versionName = "1.2.3+45"' "$work/spec.json" > "$work/sanitized-spec.json"
+  [[ "$(resolve_artifact_file_name "$work/sanitized-spec.json" apk app-release.apk)" == "vivid-print.pro-1.2.3-45.apk" ]]
+
+  jq '.appKey = "Label_Studio" | .buildInput.app.versionName = "2.1.0"' "$work/spec.json" > "$work/appkey-spec.json"
+  [[ "$(resolve_artifact_file_name "$work/appkey-spec.json" aab app-release.aab)" == "label_studio-2.1.0.aab" ]]
+
+  jq '.buildInput.app.appCode = "StudioOne" | .buildInput.app.versionName = "3.0.0"' "$work/spec.json" > "$work/nested-appcode-spec.json"
+  [[ "$(resolve_artifact_file_name "$work/nested-appcode-spec.json" ipa Runner.ipa)" == "studioone-3.0.0.ipa" ]]
+
+  # Legacy fallback when appCode or versionName is absent or unsanitizable
+  [[ "$(resolve_artifact_file_name "$work/spec.json" apk app-release.apk)" == "app-release.apk" ]]
+  [[ "$(resolve_artifact_file_name "$work/spec.json" aab app-release.aab)" == "app-release.aab" ]]
+  [[ "$(resolve_artifact_file_name "$work/spec.json" ipa Runner.ipa)" == "Runner.ipa" ]]
+  jq '.appCode = "vividprint" | .buildInput.app.versionName = ""' "$work/spec.json" > "$work/no-version-spec.json"
+  [[ "$(resolve_artifact_file_name "$work/no-version-spec.json" apk app-release.apk)" == "app-release.apk" ]]
+  jq '.appCode = "打印!!!" | .buildInput.app.versionName = "0.0.2"' "$work/spec.json" > "$work/unicode-appcode-spec.json"
+  [[ "$(resolve_artifact_file_name "$work/unicode-appcode-spec.json" apk app-release.apk)" == "app-release.apk" ]]
+
+  # Length bound guarantees {fileName}.zip <= 255 characters
+  long_code="$(printf 'x%.0s' {1..280})"
+  jq --arg code "$long_code" '.appCode = $code | .buildInput.app.versionName = "0.0.2"' "$work/spec.json" > "$work/long-appcode-spec.json"
+  bounded_name="$(resolve_artifact_file_name "$work/long-appcode-spec.json" apk app-release.apk)"
+  [[ "${#bounded_name}" -le 251 ]]
+  [[ "$bounded_name" == *-0.0.2.apk ]]
+  [[ "$bounded_name" != *..* ]]
+)
+
 mkdir -p "$work/android-sdk/build-tools/34.0.0" "$work/android-sdk/build-tools/35.0.1"
 : > "$work/github_path"
 ANDROID_HOME="$work/android-sdk" GITHUB_PATH="$work/github_path" ensure_android_build_tools_path

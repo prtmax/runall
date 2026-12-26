@@ -1,8 +1,44 @@
+resolve_artifact_file_name() {
+  local spec="$1" target="$2" fallback="$3" resolved
+  resolved="$(jq -r --arg target "$target" '
+    def sanitize_segment($lowercase; $max_len):
+      if type != "string" then ""
+      else
+        (if $lowercase then ascii_downcase else . end)
+        | gsub("[^A-Za-z0-9._-]+"; "-")
+        | gsub("\\.{2,}"; ".")
+        | gsub("-{2,}"; "-")
+        | sub("^[._-]+"; "")
+        | sub("[._-]+$"; "")
+        | if length > $max_len then .[0:$max_len] | sub("[._-]+$"; "") else . end
+      end;
+
+    (.buildInput.app.versionName | sanitize_segment(false; 64)) as $version |
+    (255 - 4 - 1 - ($target | length) - 1 - ($version | length)) as $max_code |
+    (if $max_code > 0 then
+      ([ .appCode, .appKey, .buildInput.app.appCode ]
+        | map(sanitize_segment(true; $max_code))
+        | map(select(length > 0))
+        | first // "")
+    else "" end) as $code |
+    if ($code | length) > 0 and ($version | length) > 0 then
+      "\($code)-\($version).\($target)"
+    else
+      ""
+    end
+  ' "$spec")"
+  if [[ -n "$resolved" ]]; then
+    printf '%s' "$resolved"
+  else
+    printf '%s' "$fallback"
+  fi
+}
+
 create_artifact_bundle() {
   local artifact="$1" name="$2" target="$3" directory="$4"
   local receipt="$artifact.sign.json" staging="$directory/package"
   require_cmd zip
-  if [[ ! "$name" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ || "$name" == *..* || -L "$artifact" || ! -f "$receipt" || -L "$receipt" ]]; then
+  if [[ ! "$name" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ || "$name" == *..* || ${#name} -gt 251 || -L "$artifact" || ! -f "$receipt" || -L "$receipt" ]]; then
     log "unsafe package name or missing regular signed package/receipt"
     return 1
   fi

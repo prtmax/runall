@@ -157,12 +157,15 @@ pins still on the old revision. Deploy both exact workflow path/SHA pairs in
 Mercury's stage allowlist, including any GitOps overrides, before repinning the
 caller. Retire the old pairs after in-flight jobs and the rollback window drain.
 
-Finalize uploads one stored ZIP per signed package (`app-release.apk.zip`,
-`app-release.aab.zip` or `Runner.ipa.zip`). Signing posts the raw package facts
-and saves them with the run ID and timestamp in `<package>.sign.json` alongside
-the package in the signed Actions artifact. Finalize checks the receipt against
-the package and run before creating a root `manifest.yml` (schema version 1,
-JSON-compatible YAML) and the original package. The receipt is not uploaded to
+Finalize uploads one stored ZIP per signed package (`{appCode}-{version}.apk.zip`,
+`{appCode}-{version}.aab.zip` or `{appCode}-{version}.ipa.zip`, falling back to
+legacy names such as `app-release.apk.zip`, `app-release.aab.zip`, or
+`Runner.ipa.zip` only when `appCode` or `versionName` is unavailable). Signing
+posts the raw package facts and saves them with the run ID and timestamp in
+`<package>.sign.json` alongside the package in the signed Actions artifact.
+Finalize checks the receipt against the package and run before creating a root
+`manifest.yml` (schema version 1, JSON-compatible YAML) referencing the inner
+package filename (`{appCode}-{version}.{ext}`). The receipt is not uploaded to
 object storage. Stable ZIP metadata keeps retries for the same receipt identical.
 Pass `--raw` to `scripts/upload-artifacts` to upload the unwrapped package
 instead, including older packages without receipts. Missing or inconsistent

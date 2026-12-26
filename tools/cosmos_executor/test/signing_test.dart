@@ -210,6 +210,44 @@ void main() {
         writeJson(path, {...grant, ...mutation});
         expect(check().exitCode, isNot(0));
       }
+      for (final target in ['apk', 'aab', 'ipa']) {
+        final archiveName = 'vividprint-0.0.2.$target.zip';
+        final bundleGrant = {
+          'target': target,
+          'fileName': archiveName,
+          'contentType': 'application/zip',
+          'byteSize': 128,
+          'sha256': 'b' * 64,
+          'objectKey': 'native/1/2/$target/$archiveName',
+          'url': 'https://objects.example.test/upload',
+          'method': 'PUT',
+        };
+        writeJson(path, bundleGrant);
+        expect(
+          invoke([
+            'upload-grant',
+            path,
+            target,
+            archiveName,
+            'application/zip',
+            '128',
+            'b' * 64,
+          ]).exitCode,
+          0,
+        );
+        expect(
+          invoke([
+            'upload-grant',
+            path,
+            target,
+            'app-release.$target.zip',
+            'application/zip',
+            '128',
+            'b' * 64,
+          ]).exitCode,
+          isNot(0),
+        );
+      }
     },
     timeout: const Timeout(Duration(minutes: 2)),
   );
