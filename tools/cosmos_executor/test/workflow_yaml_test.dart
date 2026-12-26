@@ -4,6 +4,28 @@ import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
 void main() {
+  const iosSigner = '177743a1872eced8e432c5c01e8d179824ab2b2c';
+  test('both iOS callers use the hosted Xcode 27 signer and SDK gate', () {
+    final root = Directory.current.parent.parent.path;
+    for (final caller in ['android-build', 'cosmos-build-prod']) {
+      final workflow = loadYaml(
+        File('$root/.github/workflows/$caller.yml').readAsStringSync(),
+      ) as YamlMap;
+      final inputs = workflow['on']['workflow_dispatch']['inputs'];
+      expect(inputs['macos_runner']['default'], 'xcode-27');
+      final build = workflow['jobs']['build-ios'];
+      expect(build['runs-on'], r"${{ inputs.macos_runner || 'xcode-27' }}");
+      final steps = build['steps'] as YamlList;
+      expect(
+        steps.map((dynamic step) => step['run']),
+        contains('bash scripts/check-ios-toolchain'),
+      );
+      expect(
+        workflow['jobs']['sign-ios']['uses'],
+        'prtmax/runall/.github/workflows/reusable-sign-ios.yml@$iosSigner',
+      );
+    }
+  });
   test(
     'every runtime job checks out executor tools at the active run revision',
     () {
@@ -134,7 +156,9 @@ void main() {
           );
           expect(
             job['uses'],
-            endsWith('@$reusableRevision'),
+            endsWith(stage == 'sign' && platform == 'ios'
+                ? '@$iosSigner'
+                : '@$reusableRevision'),
           );
         } else {
           final steps = job['steps'] as YamlList;

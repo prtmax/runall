@@ -153,15 +153,31 @@ void main() {
         ]).exitCode,
         isNot(0),
       );
-      final info = File('${temp.path}/Info.plist')
-        ..writeAsStringSync(
-          encodePlist({
-            'CFBundleIdentifier': 'com.example.app',
-            'CFBundleShortVersionString': '1.0.0',
-            'CFBundleVersion': '3',
-            'CFBundleDisplayName': 'Example',
-          }),
+      final info = File('${temp.path}/Info.plist');
+      final identity = {
+        'CFBundleIdentifier': 'com.example.app',
+        'CFBundleShortVersionString': '1.0.0',
+        'CFBundleVersion': '3',
+        'CFBundleDisplayName': 'Example',
+      };
+      for (final metadata in [
+        <String, String>{},
+        {'DTSDKName': 'iphoneos26.5', 'DTPlatformVersion': '26.5'},
+        {'DTSDKName': 'iphonesimulator27.1', 'DTPlatformVersion': '27.1'},
+        {'DTSDKName': 'iphoneos27.1', 'DTPlatformVersion': '26.5'},
+      ]) {
+        info.writeAsStringSync(encodePlist({...identity, ...metadata}));
+        expect(
+          invoke(['app-info', info.path, 'com.example.app', '1.0.0', '3'])
+              .exitCode,
+          isNot(0),
         );
+      }
+      info.writeAsStringSync(encodePlist({
+        ...identity,
+        'DTSDKName': 'iphoneos27.1',
+        'DTPlatformVersion': '27.1',
+      }));
       expect(
         invoke([
           'app-info',

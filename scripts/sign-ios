@@ -165,6 +165,7 @@ done < <(find "$signed_app" -depth \( -name '*.framework' -o -name '*.appex' -o 
 sign_ios_target "$tmpdir" "$identity" "$keychain" "$signed_app" --entitlements "$tmpdir/entitlements.plist"
 codesign --verify --deep --strict "$signed_app"
 package_ios_app "$tmpdir" "$signed_app" "$OUTPUT"
+unzip -p "$OUTPUT" "Payload/$app_name/Info.plist" | cmp - "$info"
 report_sign_result ipa "$bundle_id" "$expected_version_name" "$expected_version_code" "$want" "$OUTPUT"
 reported=1
 log "signed ipa written to $OUTPUT"
