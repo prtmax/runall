@@ -110,7 +110,7 @@ void main() {
       workflow['on']['workflow_dispatch']['inputs']['build_run_ids']['required'],
       false,
     );
-    const reusableRevision = '008cde99a132833a55404b05f9c8196d87d41722';
+    const reusableRevision = '6566112744a9b8476d7be05db778117a36c8e3a7';
     final jobs = workflow['jobs'] as YamlMap;
     expect(
       jobs['prepare']['uses'],
