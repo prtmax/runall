@@ -10,6 +10,17 @@ permissions:
   contents: read
 
 jobs:
+  ios-toolchain:
+    if: github.event_name == 'pull_request'
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: bash scripts/check-ios-toolchain
+      - run: bash scripts/tests/ios-toolchain.sh
+
   contract:
     runs-on: ubuntu-latest
     timeout-minutes: 5
