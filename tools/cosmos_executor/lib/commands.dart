@@ -88,6 +88,14 @@ Future<void> runCommand(List<String> args) async {
         fail('debug profile cannot sign a release IPA');
     case 'app-info':
       final info = readPlist(a[0]);
+      final sdk = info['DTSDKName'];
+      final platform = info['DTPlatformVersion'];
+      if (platform is! String ||
+          !RegExp(r'^\d+\.\d+(?:\.\d+)?$').hasMatch(platform) ||
+          int.parse(platform.split('.').first) < 27 ||
+          sdk != 'iphoneos$platform') {
+        fail('expected iOS 27+ device SDK, got $sdk / $platform');
+      }
       if (info['CFBundleIdentifier'] != a[1]) fail('app bundle id mismatch');
       if ('${info['CFBundleShortVersionString'] ?? ''}' != a[2])
         fail('app version mismatch');

@@ -16,7 +16,7 @@ on:
       macos_runner:
         description: macOS runner label for iOS compile jobs
         required: false
-        default: macos-26-intel
+        default: xcode-27
         type: string
 
 # Compile must not receive id-token. Sensitive jobs opt in below.
@@ -177,7 +177,7 @@ jobs:
   build-ios:
     needs: prepare
     if: always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.has_ios == 'true'
-    runs-on: ${{ inputs.macos_runner || 'macos-26-intel' }}
+    runs-on: ${{ inputs.macos_runner || 'xcode-27' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -247,15 +247,8 @@ jobs:
           key: colorocket-${{ runner.os }}-${{ hashFiles('workspace/**/pubspec.lock') }}
           restore-keys: colorocket-${{ runner.os }}-
 
-      - name: Select Xcode 26 toolchain
-        shell: bash
-        run: |
-          set -euo pipefail
-          xcode_app="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)"
-          test -n "$xcode_app"
-          sudo xcode-select -s "${xcode_app}/Contents/Developer"
-          xcodebuild -version
-          xcrun swift --version
+      - name: Verify Xcode 27 toolchain
+        run: bash scripts/check-ios-toolchain
 
       - name: Install pinned Flutter
         shell: bash
@@ -290,7 +283,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-sign-ios.yml@6566112744a9b8476d7be05db778117a36c8e3a7
+    uses: prtmax/runall/.github/workflows/reusable-sign-ios.yml@177743a1872eced8e432c5c01e8d179824ab2b2c
     with:
       build_run_id: ${{ matrix.item.build_run_id }}
     secrets:
