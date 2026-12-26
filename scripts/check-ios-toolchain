@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+version="$(xcodebuild -version)"
+sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+printf '%s\niPhoneOS SDK %s\n' "$version" "$sdk"
+if [[ ! "$version" =~ ^Xcode[[:space:]]+([0-9]+)\. ]] || (( BASH_REMATCH[1] < 27 )); then
+  echo 'Xcode 27 or later is required' >&2
+  exit 1
+fi
+if [[ ! "$sdk" =~ ^([0-9]+)\. ]] || (( BASH_REMATCH[1] < 27 )); then
+  echo 'iOS 27 SDK or later is required' >&2
+  exit 1
+fi
+xcrun swift --version
