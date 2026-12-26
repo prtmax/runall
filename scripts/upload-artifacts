@@ -14,7 +14,7 @@ usage() {
 Usage: upload-artifacts --spec <path> --artifact <file> --target <apk|aab|ipa> [options]
 
 Options:
-  --file-name   Object file name (default: basename of artifact)
+  --file-name   Object file name (default: {appCode}-{version}.{target} from spec, or basename of artifact)
   --raw         Upload the signed package without a ZIP wrapper
   --content-type  MIME type for raw uploads
 
@@ -65,13 +65,21 @@ require_cmd jq
 require_cmd dart
 
 if [[ -z "$FILE_NAME" ]]; then
-  FILE_NAME="$(basename "$ARTIFACT")"
+  FILE_NAME="$(resolve_artifact_file_name "$SPEC" "$TARGET" "$(basename "$ARTIFACT")")"
 fi
 case "$TARGET" in
   apk) [[ "$FILE_NAME" == *.apk ]] || { log "apk file name rejected"; exit 1; } ;;
   aab) [[ "$FILE_NAME" == *.aab ]] || { log "aab file name rejected"; exit 1; } ;;
   ipa) [[ "$FILE_NAME" == *.ipa ]] || { log "ipa file name rejected"; exit 1; } ;;
 esac
+max_file_name_len=255
+if [[ "$raw" == false ]]; then
+  max_file_name_len=251
+fi
+if [[ ! "$FILE_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ || "$FILE_NAME" == *..* || ${#FILE_NAME} -gt "$max_file_name_len" ]]; then
+  log "unsafe artifact file name rejected"
+  exit 1
+fi
 
 workdir="$(mktemp -d)"
 cleanup() {

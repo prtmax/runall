@@ -15,9 +15,10 @@ const uploadId = 'opaque+upload/id=';
 const signedMarker = 'private-test-signature';
 const checksum = (body, algorithm = 'sha256') => createHash(algorithm).update(body).digest('hex');
 
-async function buildSpec(directory) {
+async function buildSpec(directory, mutate = null, filename = 'spec.json') {
   const fixture = JSON.parse(await readFile(path.join(__dirname, 'fixtures/android-apk-spec.json')));
-  const spec = path.join(directory, 'spec.json');
+  if (mutate) mutate(fixture);
+  const spec = path.join(directory, filename);
   const bindDigest = async (kind, field) => {
     await writeFile(spec, JSON.stringify(fixture));
     fixture[field] = execFileSync('node', [path.join(scripts, 'lib/native_digest.js'), kind, spec], {
@@ -385,11 +386,135 @@ async function main() {
       server.reset({});
       result = await invoke('upload-artifacts', [...args, '--file-name', `../${fileName}`], server.env);
       assert.notEqual(result.code, 0);
+      result = await invoke('upload-artifacts', [...args, '--file-name', `a..b.${target}`], server.env);
+      assert.notEqual(result.code, 0);
+      result = await invoke('upload-artifacts', [...args, '--file-name', `${'a'.repeat(248)}.${target}`], server.env);
+      assert.notEqual(result.code, 0);
       await writeFile(file, 'changed');
       result = await invoke('upload-artifacts', args, server.env);
       assert.notEqual(result.code, 0);
       assert.equal(server.result().requests.length, 0);
     }
+
+    const mercuryFilePattern = /^[A-Za-z0-9._-]{1,255}$/;
+    for (const [target, diskName, platform] of [
+      ['apk', 'app-release.apk', 'android'],
+      ['aab', 'app-release.aab', 'android'],
+      ['ipa', 'Runner.ipa', 'ios'],
+    ]) {
+      const appSpec = await buildSpec(directory, (fixture) => {
+        fixture.platform = platform;
+        fixture.targets = [target];
+        fixture.appCode = 'vividprint';
+        fixture.buildInput.app.versionName = '0.0.2';
+      }, `spec-${target}-appcode.json`);
+      const file = path.join(directory, diskName);
+      const raw = Buffer.from(`signed-${target}-vividprint`);
+      const certSha256 = 'cd'.repeat(32);
+      const contentType = target === 'apk' ? 'application/vnd.android.package-archive' : 'application/octet-stream';
+      const expectedInner = `vividprint-0.0.2.${target}`;
+      const expectedArchive = `${expectedInner}.zip`;
+      assert.match(expectedArchive, mercuryFilePattern);
+      assert.ok(!expectedArchive.includes('..'));
+      await writeFile(file, raw);
+      const bundle = [];
+      server.reset({ bundle, contentType: 'application/zip' });
+      const sign = await invoke('/bin/bash', ['-c',
+        'source "$1"; report_sign_result "$2" com.example.native 0.0.2 1 "$3" "$4"',
+        'sign', path.join(scripts, 'lib/common.sh'), target, certSha256, file], server.env);
+      assert.equal(sign.code, 0, sign.log);
+      const receipt = calls(server.result(), basePath + '/sign-results')[0].body;
+      result = await invoke('upload-artifacts', ['--spec', appSpec, '--artifact', file, '--target', target], server.env);
+      const outcome = server.result();
+      assert.equal(result.code, 0, result.log);
+      const bytes = Buffer.concat(bundle);
+      const metadata = { target, fileName: expectedArchive, contentType: 'application/zip',
+        byteSize: bytes.length, sha256: checksum(bytes) };
+      assert.deepEqual(calls(outcome, artifactPath)[0].body, metadata);
+      assert.equal(calls(outcome, `${artifactPath}/${target}/complete`).length, 1);
+      const zip = path.join(directory, expectedArchive);
+      await writeFile(zip, bytes);
+      assert.equal(execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }), `manifest.yml\n${expectedInner}\n`);
+      assert.deepEqual(execFileSync('unzip', ['-p', zip, expectedInner], { maxBuffer: raw.length + 1024 }), raw);
+      const manifest = JSON.parse(execFileSync('unzip', ['-p', zip, 'manifest.yml']));
+      assert.ok(Number.isFinite(Date.parse(manifest.createdAt)));
+      assert.deepEqual(manifest, { schemaVersion: 1, platform,
+        packageName: receipt.packageName, versionName: '0.0.2', buildNumber: '1',
+        buildRunId: '900', createdAt: manifest.createdAt, artifacts: [{ target, path: expectedInner,
+          fileName: expectedInner, contentType, byteSize: raw.length, sha256: receipt.sha256,
+          signing: { certSha256 } }] });
+    }
+
+    const sanitizedCases = [
+      {
+        name: 'sanitized-slug',
+        mutate: (f) => { f.appCode = ' ../Vivid Print..Pro/ '; f.buildInput.app.versionName = '0.0.2+9'; },
+        versionName: '0.0.2+9',
+        expectedInner: 'vivid-print.pro-0.0.2-9.apk',
+      },
+      {
+        name: 'long-appcode',
+        mutate: (f) => { f.appCode = 'A'.repeat(280); f.buildInput.app.versionName = '1.2.3'; },
+        versionName: '1.2.3',
+        expectedInner: `${'a'.repeat(241)}-1.2.3.apk`,
+      },
+      {
+        name: 'unsanitizable-fallback',
+        mutate: (f) => { f.appCode = '!!!...'; f.buildInput.app.versionName = '1.2.3'; },
+        versionName: '1.2.3',
+        expectedInner: 'app-release.apk',
+      },
+      {
+        name: 'appkey-fallback',
+        mutate: (f) => { f.appKey = 'Label_Studio'; f.buildInput.app.versionName = '2.0.0'; },
+        versionName: '2.0.0',
+        expectedInner: 'label_studio-2.0.0.apk',
+      },
+    ];
+    for (const testCase of sanitizedCases) {
+      const caseSpec = await buildSpec(directory, testCase.mutate, `spec-${testCase.name}.json`);
+      const file = path.join(directory, 'app-release.apk');
+      const raw = Buffer.from(`signed-${testCase.name}`);
+      const certSha256 = 'ef'.repeat(32);
+      await writeFile(file, raw);
+      const bundle = [];
+      server.reset({ bundle, contentType: 'application/zip' });
+      const sign = await invoke('/bin/bash', ['-c',
+        'source "$1"; report_sign_result apk com.example.native "$2" 1 "$3" "$4"',
+        'sign', path.join(scripts, 'lib/common.sh'), testCase.versionName, certSha256, file], server.env);
+      assert.equal(sign.code, 0, sign.log);
+      result = await invoke('upload-artifacts', ['--spec', caseSpec, '--artifact', file, '--target', 'apk'], server.env);
+      const outcome = server.result();
+      assert.equal(result.code, 0, result.log);
+      const uploadedName = calls(outcome, artifactPath)[0].body.fileName;
+      assert.equal(uploadedName, `${testCase.expectedInner}.zip`, testCase.name);
+      assert.match(uploadedName, mercuryFilePattern);
+      assert.ok(!uploadedName.includes('..'));
+      const zip = path.join(directory, `${testCase.name}.zip`);
+      await writeFile(zip, Buffer.concat(bundle));
+      assert.equal(execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }), `manifest.yml\n${testCase.expectedInner}\n`);
+      const manifest = JSON.parse(execFileSync('unzip', ['-p', zip, 'manifest.yml']));
+      assert.equal(manifest.artifacts[0].path, testCase.expectedInner);
+      assert.equal(manifest.artifacts[0].fileName, testCase.expectedInner);
+      assert.equal(manifest.artifacts[0].sha256, checksum(raw));
+    }
+
+    const overrideSpec = await buildSpec(directory, (f) => {
+      f.appCode = 'vividprint';
+      f.buildInput.app.versionName = '0.0.2';
+    }, 'spec-override.json');
+    const overrideFile = path.join(directory, 'app-release.apk');
+    const overrideRaw = Buffer.from('signed-override-apk');
+    await writeFile(overrideFile, overrideRaw);
+    const overrideBundle = [];
+    server.reset({ bundle: overrideBundle, contentType: 'application/zip' });
+    const overrideSign = await invoke('/bin/bash', ['-c',
+      'source "$1"; report_sign_result apk com.example.native 0.0.2 1 "$2" "$3"',
+      'sign', path.join(scripts, 'lib/common.sh'), 'ab'.repeat(32), overrideFile], server.env);
+    assert.equal(overrideSign.code, 0, overrideSign.log);
+    result = await invoke('upload-artifacts', ['--spec', overrideSpec, '--artifact', overrideFile, '--target', 'apk', '--file-name', 'custom-override.apk'], server.env);
+    assert.equal(result.code, 0, result.log);
+    assert.equal(calls(server.result(), artifactPath)[0].body.fileName, 'custom-override.apk.zip');
 
     for (const status of ['succeeded', 'failed']) {
       server.reset({ refreshAt: new Set([events]) });
