@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
 void main() {
-  const iosSigner = '177743a1872eced8e432c5c01e8d179824ab2b2c';
+  const iosSigner = '12d54addc6e31e4476d13b90ac00715523d9dba4';
   test('both iOS callers use the hosted Xcode 27 signer and SDK gate', () {
     final root = Directory.current.parent.parent.path;
     for (final caller in ['android-build', 'cosmos-build-prod']) {
@@ -132,7 +132,7 @@ void main() {
       workflow['on']['workflow_dispatch']['inputs']['build_run_ids']['required'],
       false,
     );
-    const reusableRevision = '6566112744a9b8476d7be05db778117a36c8e3a7';
+    const reusableRevision = '12d54addc6e31e4476d13b90ac00715523d9dba4';
     final jobs = workflow['jobs'] as YamlMap;
     expect(
       jobs['prepare']['uses'],

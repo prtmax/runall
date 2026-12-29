@@ -28,7 +28,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-prepare.yml@6566112744a9b8476d7be05db778117a36c8e3a7
+    uses: prtmax/runall/.github/workflows/reusable-prepare.yml@12d54addc6e31e4476d13b90ac00715523d9dba4
     with:
       build_run_id: ${{ inputs.build_run_id }}
       build_run_ids: ${{ inputs.build_run_ids }}
@@ -146,7 +146,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-sign-android.yml@6566112744a9b8476d7be05db778117a36c8e3a7
+    uses: prtmax/runall/.github/workflows/reusable-sign-android.yml@12d54addc6e31e4476d13b90ac00715523d9dba4
     with:
       build_run_id: ${{ matrix.item.build_run_id }}
       application_id: ${{ matrix.item.application_id }}
@@ -166,7 +166,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-finalize-android.yml@6566112744a9b8476d7be05db778117a36c8e3a7
+    uses: prtmax/runall/.github/workflows/reusable-finalize-android.yml@12d54addc6e31e4476d13b90ac00715523d9dba4
     with:
       build_run_id: ${{ matrix.item.build_run_id }}
     secrets:
@@ -283,7 +283,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-sign-ios.yml@177743a1872eced8e432c5c01e8d179824ab2b2c
+    uses: prtmax/runall/.github/workflows/reusable-sign-ios.yml@12d54addc6e31e4476d13b90ac00715523d9dba4
     with:
       build_run_id: ${{ matrix.item.build_run_id }}
     secrets:
@@ -302,7 +302,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-finalize-ios.yml@6566112744a9b8476d7be05db778117a36c8e3a7
+    uses: prtmax/runall/.github/workflows/reusable-finalize-ios.yml@12d54addc6e31e4476d13b90ac00715523d9dba4
     with:
       build_run_id: ${{ matrix.item.build_run_id }}
     secrets:
