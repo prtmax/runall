@@ -1,4 +1,5 @@
 import json
+import re
 import zipfile
 from pathlib import Path
 from unittest.mock import Mock
@@ -134,6 +135,13 @@ def test_chunk(monkeypatch):
         monkeypatch.setenv('BUILD_RUN_IDS', invalid)
         with pytest.raises(ValueError):
             cli.run_ids()
+
+
+def test_external_actions_use_major_tags():
+    for file in Path('.github').rglob('*.yml'):
+        for action in re.findall(r'\buses:\s*([^\s#]+)', file.read_text()):
+            if not action.startswith(('./', 'prtmax/runall/')):
+                assert re.fullmatch(r'[^@]+@v[1-9]\d*', action), (file, action)
 
 
 def test_workflows():
