@@ -55,31 +55,24 @@ jobs:
       COSMOS_BUILD_REPOSITORY_TOKEN: ${{ secrets.COSMOS_BUILD_REPOSITORY_TOKEN }}
     steps:
       - name: Checkout runall
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7
         with:
           repository: prtmax/runall
           persist-credentials: false
-      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+      - uses: ./.github/actions/python
+      - id: meta
+        run: python3 -m runall prepare
+      - uses: actions/upload-artifact@v7
         with:
-          sdk: '3.13.2'
-      - name: Resolve locked executor tools
-        run: dart pub get --enforce-lockfile --directory tools/cosmos_executor
-
-      - name: Prepare frozen run inputs and shared source
-        id: meta
-        shell: bash
-        run: ./scripts/prepare-chunk
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+          name: prepared-runs
+          path: prepared/runs/
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
         with:
-          node-version: '24'
-      - name: Install locked artifact client
-        run: npm ci --ignore-scripts --prefix tools/artifact_upload
-      - name: Upload per-run inputs and shared source workspaces
-        uses: ./tools/artifact_upload
-        with:
-          manifest: prepared/uploads.json
-      - name: Report preparation upload failure
-        if: failure()
-        shell: bash
-        run: ./scripts/report-chunk-failure
+          name: prepared-sources
+          path: prepared/sources/
+          retention-days: 1
+          if-no-files-found: error
+      - if: failure()
+        run: python3 -m runall report --phase prepare --status failed --message 'Input preparation failed'

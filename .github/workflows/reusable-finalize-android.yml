@@ -33,68 +33,19 @@ jobs:
       COSMOS_BUILD_AUTH_EXCHANGE_URL: ${{ secrets.COSMOS_BUILD_AUTH_EXCHANGE_URL }}
     steps:
       - name: Checkout runall
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7
         with:
           repository: prtmax/runall
           persist-credentials: false
-      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+      - uses: ./.github/actions/python
+      - uses: actions/download-artifact@v8
         with:
-          sdk: '3.13.2'
-      - name: Resolve locked executor tools
-        run: dart pub get --enforce-lockfile --directory tools/cosmos_executor
-
-      - name: Exchange OIDC for finalize credential
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./scripts/exchange-build-credential --run-id "$BUILD_RUN_ID" --output-env "$GITHUB_ENV"
-
-      - name: Download build spec
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: build-spec-${{ inputs.build_run_id }}
-          path: spec
-
-      - name: Download signed artifacts
-        id: signed
-        continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+          name: prepared-runs
+          path: runs
+      - uses: actions/download-artifact@v8
         with:
           name: signed-${{ inputs.build_run_id }}
           path: signed
-
-      - name: Upload to object storage
-        id: upload
-        if: steps.signed.outcome == 'success'
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -f spec/build-spec.json ]]; then
-            spec="spec/build-spec.json"
-          elif [[ -f spec/build-spec/build-spec.json ]]; then
-            spec="spec/build-spec/build-spec.json"
-          else
-            spec="$(find spec -name build-spec.json -print -quit)"
-          fi
-          test -n "$spec" && test -f "$spec"
-          ./scripts/verify-artifact-set "$spec" signed
-          shopt -s nullglob
-          for apk in signed/*.apk; do
-            ./scripts/upload-artifacts --spec "$spec" --artifact "$apk" --target apk
-          done
-          for aab in signed/*.aab; do
-            ./scripts/upload-artifacts --spec "$spec" --artifact "$aab" --target aab
-          done
-
-      - name: Report succeeded
-        if: steps.upload.outcome == 'success'
-        shell: bash
-        run: ./scripts/report-result --status succeeded --phase finalize --run-id "$BUILD_RUN_ID"
-
-      - name: Report failed
-        if: always() && steps.upload.outcome != 'success'
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./scripts/report-result --status failed --phase finalize --run-id "$BUILD_RUN_ID" --error-message "runall finalize skipped or upstream failed" || true
-          exit 1
+      - run: python3 -m runall finalize
+      - if: failure()
+        run: python3 -m runall report --phase finalize --status failed --message 'Build, signing or upload failed'
