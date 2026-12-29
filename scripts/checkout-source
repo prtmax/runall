@@ -65,25 +65,25 @@ checkout_revision() {
   git -C "$WORKSPACE" rev-parse "${revision}^{commit}" > "$WORKSPACE/.git/runall-resolved-sha"
   if [[ "$RESOLVE_ONLY" == 0 ]]; then git_with_auth -C "$WORKSPACE" checkout --detach "$revision"; fi
 }
+if [[ -z "$RESOLVED_SHA" && "$source_ref" == latest ]]; then
+  version="$(json_get "$SPEC" '.buildInput.app.versionName')"
+  tag="refs/tags/v${version#v}"
+  git check-ref-format "$tag"
+  if git_with_auth -C "$WORKSPACE" ls-remote --exit-code --refs origin "$tag" >/dev/null; then
+    source_ref="$tag"
+  elif [[ $? == 2 ]]; then
+    source_ref=main
+  else
+    log "trusted Orion tag lookup failed"
+    exit 1
+  fi
+fi
 if [[ -n "$RESOLVED_SHA" ]]; then
   [[ "$RESOLVED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
   checkout_revision "$RESOLVED_SHA"
-elif [[ "$source_ref" == "latest" ]]; then
-  if ! git_with_auth -C "$WORKSPACE" fetch --tags --force origin; then
-    log "trusted Orion tags fetch failed"
-    exit 1
-  fi
-  resolved_tag="$(git -C "$WORKSPACE" tag --list --sort=-version:refname | head -n 1)"
-  if [[ -n "$resolved_tag" ]]; then
-    checkout_revision "$resolved_tag"
-  else
-    if ! git_with_auth -C "$WORKSPACE" fetch origin \
-      refs/heads/main:refs/remotes/origin/main; then
-      log "trusted Orion main fetch failed"
-      exit 1
-    fi
-    checkout_revision refs/remotes/origin/main
-  fi
+elif [[ "$source_ref" =~ ^[0-9a-fA-F]{4,39}$ ]]; then
+  git_with_auth -C "$WORKSPACE" fetch --tags --force origin
+  checkout_revision "$(git -C "$WORKSPACE" rev-parse --verify "${source_ref}^{commit}")"
 elif [[ "$source_ref" == "main" ]]; then
   if ! git_with_auth -C "$WORKSPACE" fetch origin \
     refs/heads/main:refs/remotes/origin/main; then
@@ -92,15 +92,11 @@ elif [[ "$source_ref" == "main" ]]; then
   fi
   checkout_revision refs/remotes/origin/main
 else
-  if ! git_with_auth -C "$WORKSPACE" fetch --tags --force origin "$source_ref"; then
+  if ! git_with_auth -C "$WORKSPACE" fetch --no-tags --force origin -- "$source_ref"; then
     log "trusted Orion ref fetch failed: $source_ref"
     exit 1
   fi
-  if git -C "$WORKSPACE" rev-parse --verify "${source_ref}^{commit}" >/dev/null 2>&1; then
-    checkout_revision "$source_ref"
-  else
-    checkout_revision FETCH_HEAD
-  fi
+  checkout_revision FETCH_HEAD
 fi
 
 if [[ "$RESOLVE_ONLY" == 1 ]]; then exit 0; fi

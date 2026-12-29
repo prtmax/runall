@@ -37,6 +37,9 @@ resolve_artifact_file_name() {
 create_artifact_bundle() {
   local artifact="$1" name="$2" target="$3" directory="$4"
   local receipt="$artifact.sign.json" staging="$directory/package"
+  local source_commit
+  source_commit="$(cat "$(dirname "$SPEC")/source-commit")" || return 1
+  [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]] || return 1
   require_cmd zip
   if [[ ! "$name" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ || "$name" == *..* || ${#name} -gt 251 || -L "$artifact" || ! -f "$receipt" || -L "$receipt" ]]; then
     log "unsafe package name or missing regular signed package/receipt"
@@ -45,6 +48,7 @@ create_artifact_bundle() {
   mkdir "$staging"
   cp -- "$artifact" "$staging/$name"
   jq -es --arg name "$name" --arg target "$target" --arg run "$BUILD_RUN_ID" \
+    --arg sourceCommit "$source_commit" \
     --argjson size "$(wc -c < "$staging/$name")" --arg digest "$(sha256_file "$staging/$name")" '
     select(length == 1) | .[0] |
     select(.target == $target and .buildRunId == $run and ($run | test("^[1-9][0-9]*$")) and
@@ -53,7 +57,7 @@ create_artifact_bundle() {
       ([.packageName, .versionName] | all(type == "string" and length > 0)) and
       (.versionCode | type == "number" and . == floor)) |
     {schemaVersion: 1, platform: (if $target == "ipa" then "ios" else "android" end),
-     packageName, versionName, buildNumber: (.versionCode | tostring), buildRunId, createdAt,
+     packageName, versionName, buildNumber: (.versionCode | tostring), buildRunId, createdAt, sourceCommit: $sourceCommit,
      artifacts: [{target, path: $name, fileName: $name,
        contentType: (if $target == "apk" then "application/vnd.android.package-archive" else "application/octet-stream" end),
        byteSize, sha256, signing: {certSha256}}]}

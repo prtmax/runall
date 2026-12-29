@@ -284,6 +284,8 @@ async function main() {
   try {
     server = await fixtureServer(directory);
     const spec = await buildSpec(directory);
+    const sourceCommit = 'a'.repeat(40);
+    await writeFile(path.join(directory, 'source-commit'), sourceCommit);
     const artifactPathOnDisk = path.join(directory, 'app.apk');
     const large = Buffer.concat([Buffer.alloc(partSize, 11), Buffer.alloc(partSize, 17), Buffer.alloc(57, 42)]);
     const small = Buffer.from('small signed APK');
@@ -378,7 +380,7 @@ async function main() {
       assert.deepEqual(execFileSync('unzip', ['-p', zip, fileName], { maxBuffer: raw.length + 1024 }), raw);
       const manifest = JSON.parse(execFileSync('unzip', ['-p', zip, 'manifest.yml']));
       assert.ok(Number.isFinite(Date.parse(manifest.createdAt)));
-      assert.deepEqual(manifest, { schemaVersion: 1, platform: target === 'ipa' ? 'ios' : 'android',
+      assert.deepEqual(manifest, { schemaVersion: 1, sourceCommit, platform: target === 'ipa' ? 'ios' : 'android',
         packageName: receipt.packageName, versionName: receipt.versionName, buildNumber: '1',
         buildRunId: '900', createdAt: manifest.createdAt, artifacts: [{ target, path: fileName, fileName,
           contentType,
@@ -438,7 +440,7 @@ async function main() {
       assert.deepEqual(execFileSync('unzip', ['-p', zip, expectedInner], { maxBuffer: raw.length + 1024 }), raw);
       const manifest = JSON.parse(execFileSync('unzip', ['-p', zip, 'manifest.yml']));
       assert.ok(Number.isFinite(Date.parse(manifest.createdAt)));
-      assert.deepEqual(manifest, { schemaVersion: 1, platform,
+      assert.deepEqual(manifest, { schemaVersion: 1, sourceCommit, platform,
         packageName: receipt.packageName, versionName: '0.0.2', buildNumber: '1',
         buildRunId: '900', createdAt: manifest.createdAt, artifacts: [{ target, path: expectedInner,
           fileName: expectedInner, contentType, byteSize: raw.length, sha256: receipt.sha256,
