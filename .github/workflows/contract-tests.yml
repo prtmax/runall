@@ -1,56 +1,17 @@
 name: runall contract tests
-
 on:
   pull_request:
   push:
-    branches:
-      - main
-
+    branches: [main]
 permissions:
   contents: read
-
 jobs:
-  ios-toolchain:
-    if: github.event_name == 'pull_request'
-    runs-on: xcode-27
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: bash scripts/check-ios-toolchain
-      - run: bash scripts/tests/ios-toolchain.sh
-
   contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - name: Checkout runall
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
-        with:
-          sdk: '3.13.2'
-      - name: Resolve locked executor tools
-        run: dart pub get --enforce-lockfile --directory tools/cosmos_executor
-
-      - name: Syntax check scripts
-        shell: bash
-        run: |
-          set -euo pipefail
-          for library in scripts/lib/*.sh; do bash -n "$library"; done
-          for script in scripts/*; do
-            [[ -f "$script" ]] && bash -n "$script"
-          done
-          bash -n scripts/tests/run-contract-tests.sh
-          node --check scripts/lib/native_digest.js
-          dart analyze tools/cosmos_executor
-          (cd tools/cosmos_executor && dart test)
-
-      - name: Run contract tests
-        shell: bash
-        run: ./scripts/tests/run-contract-tests.sh
-
-      - name: Test artifact transfer and finalize credential recovery
-        run: node scripts/tests/artifact-upload.test.cjs
+      - uses: ./.github/actions/python
+      - run: python3 -m pip install pytest
+      - run: python3 -m pytest -q

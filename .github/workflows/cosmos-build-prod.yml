@@ -28,7 +28,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-prepare.yml@12d54addc6e31e4476d13b90ac00715523d9dba4
+    uses: prtmax/runall/.github/workflows/reusable-prepare.yml@main
     with:
       build_run_id: ${{ inputs.build_run_id }}
       build_run_ids: ${{ inputs.build_run_ids }}
@@ -56,78 +56,23 @@ jobs:
         with:
           repository: prtmax/runall
           persist-credentials: false
-      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+      - uses: ./.github/actions/python
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          sdk: '3.13.2'
-      - name: Resolve locked executor tools
-        run: dart pub get --enforce-lockfile --directory tools/cosmos_executor
-
-      - name: Download build spec
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+          name: prepared-runs
+          path: runs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: build-spec-${{ matrix.item.build_run_id }}
-          path: .
-
-      - name: Download source workspace
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: source-workspace-${{ matrix.item.source_sha }}
-          path: packed
-
-      - name: Download frozen resources
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: frozen-resources-${{ matrix.item.build_run_id }}
-          path: frozen-resources
-
-      - name: Unpack source workspace
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p workspace
-          tar -xf packed/source-workspace.tar -C workspace
-
-      - name: Set up Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+          name: prepared-sources
+          path: sources
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        if: runner.os == 'Linux'
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Restore Flutter SDK
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/fvm/versions
-          key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workspace/.fvmrc') }}
-      - name: Restore pub cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ hashFiles('workspace/**/pubspec.lock') }}
-          restore-keys: pub-${{ runner.os }}-
-      - name: Restore Gradle cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('workspace/**/*.gradle*', 'workspace/**/gradle-wrapper.properties') }}
-          restore-keys: gradle-${{ runner.os }}-
-
-      - name: Install pinned Flutter
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./scripts/ensure-flutter --spec build-spec.json --workspace workspace --env-file flutter.env
-
-      - name: Build unsigned Android artifacts
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p unsigned
-          export RUNALL_FROZEN_RESOURCE_ROOT="${PWD}/frozen-resources"
-          test -f "${RUNALL_FROZEN_RESOURCE_ROOT}/index.json"
-          ./scripts/build-android --spec build-spec.json --workspace workspace --output-dir "${PWD}/unsigned"
-
+      - run: python3 -m runall build
+        env:
+          BUILD_RUN_ID: ${{ matrix.item.build_run_id }}
       - name: Upload unsigned artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -146,7 +91,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-sign-android.yml@12d54addc6e31e4476d13b90ac00715523d9dba4
+    uses: prtmax/runall/.github/workflows/reusable-sign-android.yml@main
     with:
       build_run_id: ${{ matrix.item.build_run_id }}
       application_id: ${{ matrix.item.application_id }}
@@ -166,7 +111,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-finalize-android.yml@12d54addc6e31e4476d13b90ac00715523d9dba4
+    uses: prtmax/runall/.github/workflows/reusable-finalize-android.yml@main
     with:
       build_run_id: ${{ matrix.item.build_run_id }}
     secrets:
@@ -192,79 +137,18 @@ jobs:
         with:
           repository: prtmax/runall
           persist-credentials: false
-      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+      - uses: ./.github/actions/python
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          sdk: '3.13.2'
-      - name: Resolve locked executor tools
-        run: dart pub get --enforce-lockfile --directory tools/cosmos_executor
-
-      - name: Download build spec
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+          name: prepared-runs
+          path: runs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: build-spec-${{ matrix.item.build_run_id }}
-          path: .
-
-      - name: Download source workspace
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: source-workspace-${{ matrix.item.source_sha }}
-          path: packed
-
-      - name: Download frozen resources
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: frozen-resources-${{ matrix.item.build_run_id }}
-          path: frozen-resources
-
-      - name: Unpack source workspace
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p workspace
-          tar -xf packed/source-workspace.tar -C workspace
-
-      - name: Restore Flutter SDK
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/fvm/versions
-          key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workspace/.fvmrc') }}
-      - name: Restore pub cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ hashFiles('workspace/**/pubspec.lock') }}
-          restore-keys: pub-${{ runner.os }}-
-      - name: Restore CocoaPods cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/Library/Caches/CocoaPods
-          key: cocoapods-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workspace/**/Podfile.lock') }}
-          restore-keys: cocoapods-${{ runner.os }}-${{ runner.arch }}-
-      - name: Restore Colorocket native cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/Library/Caches/colorocket
-          key: colorocket-${{ runner.os }}-${{ hashFiles('workspace/**/pubspec.lock') }}
-          restore-keys: colorocket-${{ runner.os }}-
-
-      - name: Verify Xcode 27 toolchain
-        run: bash scripts/check-ios-toolchain
-
-      - name: Install pinned Flutter
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./scripts/ensure-flutter --spec build-spec.json --workspace workspace --env-file flutter.env
-
-      - name: Build unsigned iOS app
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p unsigned
-          export RUNALL_FROZEN_RESOURCE_ROOT="${PWD}/frozen-resources"
-          test -f "${RUNALL_FROZEN_RESOURCE_ROOT}/index.json"
-          ./scripts/build-ios --spec build-spec.json --workspace workspace --output-dir "${PWD}/unsigned"
-
+          name: prepared-sources
+          path: sources
+      - run: python3 -m runall build
+        env:
+          BUILD_RUN_ID: ${{ matrix.item.build_run_id }}
       - name: Upload unsigned app
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -283,7 +167,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-sign-ios.yml@12d54addc6e31e4476d13b90ac00715523d9dba4
+    uses: prtmax/runall/.github/workflows/reusable-sign-ios.yml@main
     with:
       build_run_id: ${{ matrix.item.build_run_id }}
     secrets:
@@ -302,7 +186,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: prtmax/runall/.github/workflows/reusable-finalize-ios.yml@12d54addc6e31e4476d13b90ac00715523d9dba4
+    uses: prtmax/runall/.github/workflows/reusable-finalize-ios.yml@main
     with:
       build_run_id: ${{ matrix.item.build_run_id }}
     secrets:
