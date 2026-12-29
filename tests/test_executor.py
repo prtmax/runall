@@ -29,7 +29,21 @@ def test_exchange(monkeypatch):
         auth.exchange('900')
 
 
+@pytest.mark.parametrize('endpoint,path', [('SPEC', 'spec'), ('CALLBACK', 'events'),
+    ('SIGN_MATERIAL', 'android-signing'), ('ARTIFACT_UPLOAD', 'artifact-uploads/multipart')])
+def test_routes_follow_authenticated_mercury(monkeypatch, endpoint, path):
+    base = 'https://production.example/api/v1/runtime/internal'
+    monkeypatch.setenv('COSMOS_BUILD_AUTH_EXCHANGE_URL', base + '/build-auth/exchange')
+    monkeypatch.setenv(f'COSMOS_BUILD_{endpoint}_URL', 'https://staging.example/internal/build-runs')
+    request = Mock()
+    monkeypatch.setattr(mercury_client, 'request', request)
+    client = mercury_client.Mercury('900', Mock(return_value='credential'))
+    client.call(endpoint, path)
+    request.assert_called_once_with(f'{base}/build-runs/900/{path}', token='credential', body=None, size=None)
+
+
 def test_failed_callback_and_refresh(monkeypatch):
+    monkeypatch.delenv('COSMOS_BUILD_AUTH_EXCHANGE_URL', raising=False)
     for key, value in {'GITHUB_REPOSITORY': 'prtmax/runall', 'GITHUB_RUN_ID': '123',
                        'GITHUB_RUN_ATTEMPT': '2', 'COSMOS_BUILD_CALLBACK_URL': 'https://mercury/internal'}.items():
         monkeypatch.setenv(key, value)

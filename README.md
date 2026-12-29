@@ -19,6 +19,9 @@ python3 -m runall --help
 
 Run each command in its own job. `BUILD_RUN_ID` is required. Only sensitive
 jobs receive `id-token: write` and the corresponding Mercury endpoint URLs.
+For standard Mercury exchanges ending in `/internal/build-auth/exchange`, all
+run requests use the same authenticated server and its sibling `/internal/build-runs`
+route. Custom exchange paths use the explicitly configured endpoint URLs.
 
 - `prepare` exchanges GitHub OIDC per run, checks immutable specs and resources,
   and resolves only `prtmax/orion`. `latest` prefers `v<versionName>` then main;
