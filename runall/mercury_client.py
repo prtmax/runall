@@ -54,11 +54,19 @@ class Mercury:
         self.exchange = exchange
         self.lock = Lock()
         self.token = exchange(run_id)
+        exchange_url = urlsplit(os.environ.get('COSMOS_BUILD_AUTH_EXCHANGE_URL', ''))
+        self.runs_url = None
+        if (exchange_url.scheme == 'https' and exchange_url.hostname and exchange_url.username is None
+                and exchange_url.path.endswith('/internal/build-auth/exchange')):
+            path = exchange_url.path.removesuffix('/build-auth/exchange') + '/build-runs'
+            self.runs_url = exchange_url._replace(path=path, query='', fragment='').geturl()
 
     def call(self, endpoint, path, body=None, size=None):
-        base = os.environ[f'COSMOS_BUILD_{endpoint}_URL'].rstrip('/')
-        if endpoint != 'SPEC':
-            base += '/build-runs'
+        base = self.runs_url
+        if not base:
+            base = os.environ[f'COSMOS_BUILD_{endpoint}_URL'].rstrip('/')
+            if endpoint != 'SPEC':
+                base += '/build-runs'
         url = f'{base}/{self.run_id}/{path}'
         token = self.token
         try:
