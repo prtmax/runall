@@ -37,7 +37,9 @@ prepare_one() (
   if [[ -f "$local_dir/resources/index.json" ]]; then index_args=(--index "$local_dir/resources/index.json"); fi
   "$RUNALL_ROOT/scripts/stage-frozen-resources" --spec "$spec" --output "$local_dir/frozen" "${index_args[@]}"
   source_ref="$(read_source_ref "$spec")"
-  ref_key="$(printf '%s' "$source_ref" | sha256sum | cut -d' ' -f1)"
+  version=""
+  if [[ "$source_ref" == latest ]]; then version="$(jq -r .buildInput.app.versionName "$spec")"; fi
+  ref_key="$(printf '%s\0%s' "$source_ref" "$version" | sha256sum | cut -d' ' -f1)"
   if [[ -f "$output/ref-$ref_key" ]]; then
     source_sha="$(cat "$output/ref-$ref_key")"
   else
@@ -46,6 +48,8 @@ prepare_one() (
     source_sha="$(cat "$output/resolver/.git/runall-resolved-sha")"
     printf '%s' "$source_sha" > "$output/ref-$ref_key"
   fi
+  [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]] || exit 1
+  printf '%s\n' "$source_sha" > "$local_dir/spec/source-commit"
   if [[ ! -f "$output/source-$source_sha/source-workspace.tar" ]]; then
     workspace="$output/workspace-$source_sha"
     mv "$output/resolver" "$workspace"

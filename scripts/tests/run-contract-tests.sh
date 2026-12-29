@@ -195,10 +195,8 @@ if [[ "$1" == "-C" ]]; then
   root="$2"; shift 2
   case "$1 $2" in
     "remote get-url") printf 'https://github.com/prtmax/orion.git\n'; exit 0 ;;
-    "tag --list")
-      if [[ -n "${MOCK_LATEST_TAG:-}" ]]; then
-        printf '%s\n' "$MOCK_LATEST_TAG"
-      fi
+    "ls-remote --exit-code")
+      [[ "$5" == "refs/tags/${MOCK_LATEST_TAG:-}" ]] || exit 2
       exit 0
       ;;
     "checkout --detach")
@@ -220,11 +218,11 @@ chmod +x "$work/git-bin/git"
 jq '.buildInput.source.ref="latest" | del(.buildInput.source.commit) | del(.buildInput.source.lockDigest)' "$work/spec.json" > "$work/ref-latest-raw.json"
 bind_spec_digests "$work/ref-latest-raw.json" "$work/ref-latest-spec.json"
 : > "$work/git.log"
-MOCK_LATEST_TAG="v1.4.2" MOCK_LOCK="$work/mock-lock" MOCK_GIT_LOG="$work/git.log" PATH="$work/git-bin:$PATH" \
+MOCK_LATEST_TAG="v1.0.0" MOCK_LOCK="$work/mock-lock" MOCK_GIT_LOG="$work/git.log" PATH="$work/git-bin:$PATH" \
   COSMOS_BUILD_REPOSITORY_TOKEN=secret-token "${ROOT_DIR}/scripts/checkout-source" \
   --spec "$work/ref-latest-spec.json" --workspace "$work/latest-tag-source"
-grep -q 'fetch --tags --force origin' "$work/git.log"
-grep -q 'checkout --detach v1.4.2' "$work/git.log"
+grep -q 'fetch --no-tags --force origin -- refs/tags/v1.0.0' "$work/git.log"
+grep -q 'checkout --detach FETCH_HEAD' "$work/git.log"
 grep -q "clone --mirror https://github.com/prtmax/psdk.git $work/latest-tag-source/.git/runall-mirrors/psdk.git" "$work/git.log"
 [[ -d "$work/latest-tag-source/.git/runall-mirrors/psdk.git" ]]
 if grep -q 'secret-token@' "$work/git.log"; then
@@ -255,8 +253,35 @@ bind_spec_digests "$work/ref-tag-raw.json" "$work/ref-tag-spec.json"
 : > "$work/git.log"
 MOCK_LOCK="$work/mock-lock" MOCK_GIT_LOG="$work/git.log" PATH="$work/git-bin:$PATH" \
   "${ROOT_DIR}/scripts/checkout-source" --spec "$work/ref-tag-spec.json" --workspace "$work/tag-source"
-grep -q 'fetch --tags --force origin v1.0.0' "$work/git.log"
-grep -q 'checkout --detach v1.0.0' "$work/git.log"
+grep -q 'fetch --no-tags --force origin -- v1.0.0' "$work/git.log"
+grep -q 'checkout --detach FETCH_HEAD' "$work/git.log"
+
+(
+  export GIT_AUTHOR_NAME=fixture GIT_AUTHOR_EMAIL=fixture@example.test
+  export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+  git init -q -b main "$work/orion"
+  git -C "$work/orion" commit -qm release --allow-empty
+  release_sha="$(git -C "$work/orion" rev-parse HEAD)"
+  git -C "$work/orion" tag -a v1.0.0 -m release
+  git -C "$work/orion" tag docs/archive
+  git -C "$work/orion" branch release/test
+  git -C "$work/orion" commit -qm newer --allow-empty
+  main_sha="$(git -C "$work/orion" rev-parse HEAD)"
+  export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.$work/orion.insteadOf" GIT_CONFIG_VALUE_0=https://github.com/prtmax/orion.git
+  check_resolution() {
+    jq --arg ref "$1" --arg version "$2" '.buildInput.source.ref=$ref | .buildInput.app.versionName=$version' "$work/ref-latest-raw.json" > "$work/resolve.json"
+    bind_spec_digests "$work/resolve.json" "$work/resolve-spec.json"
+    "$ROOT_DIR/scripts/checkout-source" --spec "$work/resolve-spec.json" --workspace "$work/resolve-$4" --resolve-only
+    [[ "$(cat "$work/resolve-$4/.git/runall-resolved-sha")" == "$3" ]]
+  }
+  check_resolution latest 1.0.0 "$release_sha" exact
+  check_resolution latest v1.0.0 "$release_sha" prefixed
+  check_resolution latest 1.0.1 "$main_sha" missing
+  check_resolution release/test 1.0.1 "$release_sha" branch
+  check_resolution v1.0.0 1.0.1 "$release_sha" tag
+  check_resolution "${release_sha:0:8}" 1.0.1 "$release_sha" short
+  check_resolution "$release_sha" 1.0.1 "$release_sha" full
+)
 
 # 3b. explicit source.ref with embedded provenance commit and a different valid nonzero lockDigest succeeds
 jq '.buildInput.source.ref="v1.0.0" | .buildInput.source.commit="1111111111111111111111111111111111111111" | .buildInput.source.lockDigest="dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"' "$work/spec.json" > "$work/ref-provenance-raw.json"
@@ -264,7 +289,7 @@ bind_spec_digests "$work/ref-provenance-raw.json" "$work/ref-provenance-spec.jso
 : > "$work/git.log"
 MOCK_LOCK="$work/mock-lock" MOCK_GIT_LOG="$work/git.log" PATH="$work/git-bin:$PATH" \
   "${ROOT_DIR}/scripts/checkout-source" --spec "$work/ref-provenance-spec.json" --workspace "$work/ref-provenance-source"
-grep -q 'checkout --detach v1.0.0' "$work/git.log"
+grep -q 'checkout --detach FETCH_HEAD' "$work/git.log"
 
 # 3c. legacy commit-only spec still enforces nonzero lockDigest
 if MOCK_LOCK="$work/mock-lock" MOCK_GIT_LOG="$work/git.log" PATH="$work/git-bin:$PATH" \

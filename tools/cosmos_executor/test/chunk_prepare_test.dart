@@ -31,8 +31,8 @@ echo "exchange:$2" >> "$OBSERVED"
 if [[ "${FAIL_RUN:-}" == "$BUILD_RUN_ID" ]]; then exit 1; fi
 platform=android
 if [[ "$BUILD_RUN_ID" == 2 ]]; then platform=ios; fi
-jq -n --arg platform "$platform" --arg app "$BUILD_RUN_ID" --arg ref "${DISTINCT_SOURCES:+ref-$BUILD_RUN_ID}" \
- '{platform:$platform,buildInput:{source:{ref:(if $ref == "" then "main" else $ref end)},app:{applicationId:("com.example.app"+$app)}}}' > "$2"
+jq -n --arg platform "$platform" --arg app "$BUILD_RUN_ID" --arg version "${DISTINCT_SOURCES:+1.0.$BUILD_RUN_ID}" \
+ '{platform:$platform,buildInput:{source:{ref:"latest"},app:{versionName:$version,applicationId:("com.example.app"+$app)}}}' > "$2"
 ''');
     script('report-result', r'echo "report:$BUILD_RUN_ID:$2" >> "$OBSERVED"');
     script(
@@ -118,11 +118,15 @@ fi
     expect(jsonEncode(uploads), isNot(contains('credential-')));
   });
 
-  test('different source revisions have isolated shared archives', () async {
+  test('latest resolves per version and stores the SHA beside each spec', () async {
     final result = await run('1', '1,2,3', distinct: true);
     expect(result.exitCode, 0, reason: result.stderr.toString());
     final calls = File('${temp.path}/observed').readAsLinesSync();
     expect(calls.where((line) => line == 'checkout'), hasLength(3));
+    for (final id in ['1', '2', '3']) {
+      final pin = File('${temp.path}/prepared/runs/$id/spec/source-commit');
+      expect(pin.readAsStringSync().trim(), id.padLeft(40, '0'));
+    }
     final uploads = jsonDecode(
       File('${temp.path}/prepared/uploads.json').readAsStringSync(),
     ) as List;
