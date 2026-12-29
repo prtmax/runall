@@ -382,23 +382,16 @@ done
 exit 1
 MOCK
 chmod +x "$mock_bin/curl"
-: > "$work/fallback-birch.env"
-MOCK_PAYLOAD="$work/exchange-fallback.json" \
+: > "$work/no-fallback.env"
+if MOCK_PAYLOAD="$work/exchange-fallback.json" \
   MOCK_FAIL_EXCHANGE_URL="https://mercury-stg.iprtapp.com/api/v1/runtime/internal/build-auth/exchange" \
   COSMOS_BUILD_AUTH_EXCHANGE_URL="https://mercury-stg.iprtapp.com/api/v1/runtime/internal/build-auth/exchange" \
   COSMOS_BUILD_OIDC_TOKEN=github-oidc BUILD_RUN_ID=901 PATH="$mock_bin:$PATH" \
-  "${ROOT_DIR}/scripts/exchange-build-credential" --run-id 901 --output-env "$work/fallback-birch.env"
-grep -qx 'COSMOS_BUILD_CREDENTIAL=fallback-token' "$work/fallback-birch.env"
-grep -qx 'COSMOS_BUILD_RESOLVED_BASE_URL=https://p8018.birch.iprtapp.com/api/v1/runtime/internal' "$work/fallback-birch.env"
-
-: > "$work/fallback-stg.env"
-MOCK_PAYLOAD="$work/exchange-fallback-stg.json" \
-  MOCK_FAIL_EXCHANGE_URL="https://p8018.birch.iprtapp.com/api/v1/runtime/internal/build-auth/exchange" \
-  COSMOS_BUILD_AUTH_EXCHANGE_URL="https://p8018.birch.iprtapp.com/api/v1/runtime/internal/build-auth/exchange" \
-  COSMOS_BUILD_OIDC_TOKEN=github-oidc BUILD_RUN_ID=902 PATH="$mock_bin:$PATH" \
-  "${ROOT_DIR}/scripts/exchange-build-credential" --run-id 902 --output-env "$work/fallback-stg.env"
-grep -qx 'COSMOS_BUILD_CREDENTIAL=fallback-token' "$work/fallback-stg.env"
-grep -qx 'COSMOS_BUILD_RESOLVED_BASE_URL=https://mercury-stg.iprtapp.com/api/v1/runtime/internal' "$work/fallback-stg.env"
+  "${ROOT_DIR}/scripts/exchange-build-credential" --run-id 901 --output-env "$work/no-fallback.env" >/dev/null 2>&1; then
+  echo "expected OIDC exchange to fail fast without fallback" >&2
+  exit 1
+fi
+[[ ! -s "$work/no-fallback.env" ]]
 
 (
   export COSMOS_BUILD_AUTH_EXCHANGE_URL="https://mercury-stg.iprtapp.com/api/v1/runtime/internal/build-auth/exchange"
