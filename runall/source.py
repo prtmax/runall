@@ -5,8 +5,6 @@ import subprocess
 import tarfile
 from pathlib import Path
 
-import yaml
-
 from .uploader import digest
 
 ORIGIN = 'https://github.com/prtmax/orion.git'
@@ -45,20 +43,24 @@ def resolve(root, ref, version):
     return sha
 
 
+def locked_git_packages(lock):
+    for package in re.split(r'^  \w+:\s*$', lock.read_text(), flags=re.M):
+        if not re.search(r'''^    source: ["']?git["']?$''', package, re.M):
+            continue
+        fields = dict(re.findall(r'''^      (url|resolved-ref): ["']?([^\s"']+)["']?$''', package, re.M))
+        yield fields['url'], fields['resolved-ref']
+
+
 def mirrors(root):
     dependencies = {}
     for lock in root.rglob('pubspec.lock'):
         if lock.is_symlink() or '.git' in lock.parts:
             continue
-        for package in yaml.safe_load(lock.read_bytes())['packages'].values():
-            if package['source'] != 'git':
-                continue
-            description = package['description']
-            match = re.fullmatch(r'https://github.com/prtmax/([\w.-]+)', description['url'])
+        for url, sha in locked_git_packages(lock):
+            match = re.fullmatch(r'https://github.com/prtmax/([\w.-]+)', url)
             if not match:
                 continue
             name = match[1].removesuffix('.git')
-            sha = description['resolved-ref']
             if not re.fullmatch('[a-f0-9]{40}', sha) or not re.fullmatch('[A-Za-z0-9_][A-Za-z0-9_.-]*', name):
                 raise ValueError('invalid locked dependency')
             dependencies.setdefault(name, set()).add(sha)

@@ -7,9 +7,6 @@ import subprocess
 import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
-
-import yaml
 
 from .uploader import digest
 
@@ -31,10 +28,6 @@ def flutter_sdk(version):
 
 
 def patch_ios(app):
-    project = app / 'ios/Runner.xcodeproj/project.pbxproj'
-    text = re.sub(r'(?m)^[ \t]*CODE_SIGN_ENTITLEMENTS\s*=.*\n?', '', project.read_text())
-    project.write_text(re.sub(r'(PRODUCT_BUNDLE_IDENTIFIER\s*=\s*)\$\(IOS_BUNDLE_ID\);',
-                              r'\1"$(IOS_BUNDLE_ID)";', text))
     podfile = app / 'ios/Podfile'
     hook = 'flutter_additional_ios_build_settings(target)'
     settings = '''
@@ -48,39 +41,6 @@ def patch_ios(app):
         raise ValueError('missing Flutter Podfile hook')
     if settings not in text:
         podfile.write_text(text.replace(hook, hook + settings))
-
-
-def prime_colorocket_ios_cache(app, root):
-    lock = app / 'pubspec.lock'
-    if not lock.is_file():
-        lock = root / 'pubspec.lock'
-    package = yaml.safe_load(lock.read_bytes())['packages'].get('colorocket')
-    if not package:
-        return
-    version = package['version']
-    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version) or tuple(map(int, version.split('.'))) > (2, 3, 0):
-        return
-    cache = Path.home() / f'Library/Caches/colorocket/v{version}/moxcms/ios-ios-arm64'
-    library = cache / 'libcolorocket.a'
-    marker = cache / '.complete'
-    if library.is_file() and marker.is_file() and marker.read_text() == f'{digest(library)}\n{library.name}\n':
-        return
-    cache.mkdir(parents=True, exist_ok=True)
-    base = f'https://github.com/prtmax/colorocket/releases/download/v{version}'
-    with TemporaryDirectory(dir=cache) as scratch:
-        archive = Path(scratch) / 'Colorocket.xcframework.zip'
-        sums = Path(scratch) / 'SHA256SUMS'
-        for path in (sums, archive):
-            subprocess.run(['curl', '-fsSL', '--retry', '3', f'{base}/{path.name}', '-o', path], check=True)
-        if not re.search(rf'(?im)^{digest(archive)}[ \t]+\*?Colorocket\.xcframework\.zip$', sums.read_text()):
-            raise ValueError('colorocket archive checksum mismatch')
-        staged = Path(scratch) / library.name
-        with ZipFile(archive) as bundle:
-            staged.write_bytes(bundle.read('Colorocket.xcframework/ios-arm64/libcolorocket-ios-arm64.a'))
-        if not staged.stat().st_size:
-            raise ValueError('empty colorocket library')
-        staged.replace(library)
-        marker.write_text(f'{digest(library)}\n{library.name}\n')
 
 
 def build(spec, directory):
@@ -100,10 +60,7 @@ def build(spec, directory):
         raise ValueError('invalid Flutter version')
     if 'ipa' in spec['targets']:
         for command in (['xcodebuild', '-version'], ['xcrun', '--sdk', 'iphoneos', '--show-sdk-version']):
-            result = subprocess.check_output(command, text=True).strip()
-            match = re.match(r'(?:Xcode )?(\d+)\.', result)
-            if not match or int(match[1]) < 27:
-                raise ValueError(f'Xcode 27 and iOS SDK 27 or later required, found {result}')
+            subprocess.run(command, check=True)
     sdk = flutter_sdk(version)
     env = dict(os.environ, PATH=f"{sdk}/bin:{os.environ['PATH']}",
                APP_DISPLAY_NAME=settings['displayName'], ANDROID_APPLICATION_ID=settings.get('applicationId', ''),
@@ -141,7 +98,6 @@ def build(spec, directory):
     output.mkdir()
     for target in spec['targets']:
         if target == 'ipa':
-            prime_colorocket_ios_cache(app, root)
             run('flutter', 'build', 'ios', '--no-codesign', *args)
             with tarfile.open(output / 'Runner.app.tar', 'x') as archive:
                 archive.add(app / 'build/ios/iphoneos/Runner.app', arcname='Runner.app')

@@ -107,7 +107,6 @@ def sign_ios(source, output, app, material, directory, expected):
         run('codesign', '-d', '--extract-certificates', runner)
         support = ['SwiftSupport'] if (directory / 'SwiftSupport').exists() else []
         run('zip', '-qry', output.absolute(), 'Payload', *support)
-        swift.verify(output, directory)
         return digest(directory / 'codesign0')
     finally:
         with suppress(Exception):

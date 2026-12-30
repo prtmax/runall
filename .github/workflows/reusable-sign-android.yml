@@ -6,9 +6,6 @@ on:
       build_run_id:
         required: true
         type: string
-      application_id:
-        required: true
-        type: string
     secrets:
       COSMOS_BUILD_AUTH_EXCHANGE_URL:
         required: true
@@ -36,7 +33,6 @@ jobs:
         with:
           repository: prtmax/runall
           persist-credentials: false
-      - uses: ./.github/actions/python
       - uses: actions/download-artifact@v8
         with:
           name: prepared-runs
@@ -46,7 +42,6 @@ jobs:
           name: unsigned-${{ inputs.build_run_id }}
           path: unsigned
       - uses: actions/setup-java@v6
-        if: runner.os == 'Linux'
         with:
           distribution: temurin
           java-version: '17'

@@ -17,8 +17,6 @@ def diagnostic(command, error):
         if isinstance(detail, bytes):
             detail = detail.decode(errors='replace')
         message = f'{Path(error.cmd[0]).name} exited {error.returncode}: {detail}'
-    elif type(error).__module__.startswith(('jsonschema', 'yaml')):
-        message = 'invalid input document'
     else:
         message = str(error)
     for key, value in os.environ.items():
@@ -58,8 +56,7 @@ def prepare(ids):
             sha = checkout(spec['buildInput'], root, cache)
             (directory / 'source-commit').write_text(sha)
             (directory / 'build-spec.json').write_text(json.dumps(spec, ensure_ascii=False))
-            matrices[spec['platform']].append(dict(build_run_id=run_id, source_sha=sha,
-                application_id=spec['buildInput']['app'].get('applicationId', '')))
+            matrices[spec['platform']].append(dict(build_run_id=run_id, source_sha=sha))
         except Exception as error:
             diagnostic(f'prepare {run_id}', error)
             if client:
