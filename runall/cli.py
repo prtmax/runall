@@ -2,17 +2,31 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .auth import exchange
-from .builder import build
 from .mercury_client import Mercury
-from .signer import sign
-from .source import checkout
-from .spec import stage_resources, validate
-from .uploader import package, upload
+
+
+def diagnostic(command, error):
+    if isinstance(error, subprocess.CalledProcessError):
+        detail = error.stderr or ''
+        if isinstance(detail, bytes):
+            detail = detail.decode(errors='replace')
+        message = f'{Path(error.cmd[0]).name} exited {error.returncode}: {detail}'
+    elif type(error).__module__.startswith(('jsonschema', 'yaml')):
+        message = 'invalid input document'
+    else:
+        message = str(error)
+    for key, value in os.environ.items():
+        if value and re.search('TOKEN|SECRET|PASSWORD|PRIVATE_KEY|CREDENTIAL', key, re.I):
+            message = message.replace(value, '[redacted]')
+    message = re.sub(r'https?://\S+', '[url]', message)
+    message = re.sub(r'(?i)(bearer\s+|(?:token|secret|password)\s*[:=]\s*)\S+', r'\1[redacted]', message)
+    print(json.dumps(dict(command=command, error=type(error).__name__, message=message[:2000])), file=sys.stderr)
 
 
 def run_ids():
@@ -25,6 +39,9 @@ def run_ids():
 
 
 def prepare(ids):
+    from .source import checkout
+    from .spec import stage_resources, validate
+
     root = Path('prepared')
     (root / 'sources').mkdir(parents=True)
     cache = {}
@@ -44,12 +61,12 @@ def prepare(ids):
             matrices[spec['platform']].append(dict(build_run_id=run_id, source_sha=sha,
                 application_id=spec['buildInput']['app'].get('applicationId', '')))
         except Exception as error:
-            print(f'prepare {run_id}: {type(error).__name__}', file=sys.stderr)
+            diagnostic(f'prepare {run_id}', error)
             if client:
                 try:
                     client.report('prepare', 'failed', 'runall prepare failed')
-                except Exception:
-                    print(f'callback failed for {run_id}', file=sys.stderr)
+                except Exception as failure:
+                    diagnostic(f'callback {run_id}', failure)
     if not any(matrices.values()):
         raise ValueError('no prepared runs')
     with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
@@ -59,6 +76,8 @@ def prepare(ids):
 
 
 def finalize(client, spec, directory, mode):
+    from .uploader import package, upload
+
     commit = (directory / 'source-commit').read_text().strip()
     with TemporaryDirectory() as scratch:
         for target in spec['targets']:
@@ -76,18 +95,23 @@ def execute(args):
         for run_id in ids:
             try:
                 Mercury(run_id, exchange).report(args.phase, args.status, args.message)
-            except Exception:
+            except Exception as error:
+                diagnostic(f'report {run_id}', error)
                 failed.append(run_id)
         if failed:
             raise RuntimeError('callback failure')
         return
+    from .spec import validate
+
     run_id = ids[0]
     directory = (Path('runs') / run_id).resolve()
     spec = validate(json.loads((directory / 'build-spec.json').read_bytes()), run_id)
     if args.command == 'build':
+        from .builder import build
         return build(spec, directory)
     client = Mercury(run_id, exchange)
     if args.command == 'sign':
+        from .signer import sign
         client.report('sign', 'running')
         return sign(client, spec)
     finalize(client, spec, directory, args.packaging_mode)
@@ -107,6 +131,6 @@ def main():
     try:
         execute(args)
     except Exception as error:
-        print(json.dumps(dict(command=args.command, error=type(error).__name__)), file=sys.stderr)
+        diagnostic(args.command, error)
         return 1
     return 0

@@ -7,12 +7,21 @@ from http.client import HTTPException
 from threading import Lock
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
+
+
+class PresignedHTTPS(HTTPSHandler):
+    def https_request(self, req):
+        unsigned = req.get_method() == 'PUT' and not req.has_header('Content-type')
+        req = super().https_request(req)
+        if unsigned:
+            req.remove_header('Content-type')
+        return req
 
 
 def request(url, *, token=None, body=None, upload=None, headers=None, size=None):
@@ -29,7 +38,7 @@ def request(url, *, token=None, body=None, upload=None, headers=None, size=None)
     req = Request(url, data=data, method=method, headers=fields)
     for attempt in range(3):
         try:
-            with build_opener(NoRedirect).open(req, timeout=180) as response:
+            with build_opener(NoRedirect, PresignedHTTPS).open(req, timeout=180) as response:
                 if upload is not None:
                     return response.headers.get('ETag', '')
                 if size is not None:
@@ -55,6 +64,7 @@ class Mercury:
         self.lock = Lock()
         self.token = exchange(run_id)
         exchange_url = urlsplit(os.environ.get('COSMOS_BUILD_AUTH_EXCHANGE_URL', ''))
+        exchange_url = exchange_url._replace(path=exchange_url.path.rstrip('/'))
         self.runs_url = None
         if (exchange_url.scheme == 'https' and exchange_url.hostname and exchange_url.username is None
                 and exchange_url.path.endswith('/internal/build-auth/exchange')):
