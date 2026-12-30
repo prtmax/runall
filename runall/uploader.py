@@ -32,7 +32,7 @@ def package(spec, run_id, target, artifact, commit, directory, override=None):
             or not re.fullmatch('[0-9a-f]{64}', signed['certSha256'])
             or not re.fullmatch('[0-9a-f]{40}', commit)):
         raise ValueError('signed artifact receipt mismatch')
-    code = spec.get('appCode') or spec.get('appKey') or 'app'
+    code = spec.get('appCode') or spec.get('buildInput', {}).get('app', {}).get('appCode') or spec.get('appKey') or 'app'
     name = re.sub('[^a-zA-Z0-9._-]+', '-', f"{code.lower()}-{signed['versionName']}")
     name = re.sub(r'\.+', '.', name)[:247].strip('._-')
     if not name:

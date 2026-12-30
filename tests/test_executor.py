@@ -33,7 +33,7 @@ def test_exchange(monkeypatch):
     ('SIGN_MATERIAL', 'android-signing'), ('ARTIFACT_UPLOAD', 'artifact-uploads/multipart')])
 def test_routes_follow_authenticated_mercury(monkeypatch, endpoint, path):
     base = 'https://production.example/api/v1/runtime/internal'
-    monkeypatch.setenv('COSMOS_BUILD_AUTH_EXCHANGE_URL', base + '/build-auth/exchange')
+    monkeypatch.setenv('COSMOS_BUILD_AUTH_EXCHANGE_URL', base + '/build-auth/exchange/')
     monkeypatch.setenv(f'COSMOS_BUILD_{endpoint}_URL', 'https://staging.example/internal/build-runs')
     request = Mock()
     monkeypatch.setattr(mercury_client, 'request', request)
@@ -103,7 +103,9 @@ def test_package(tmp_path, target):
         assert manifest['sourceCommit'] == 'b'*40
         assert archive.read(manifest['artifacts'][0]['path']) == artifact.read_bytes()
     frozen['packagingMode'] = 'raw'
+    frozen['buildInput'] = {'app': {'appCode': frozen.pop('appCode')}}
     raw, meta = uploader.package(*args)
+    assert meta['fileName'] == f'demo-1.0.{target}'
     assert raw == artifact and meta['sha256'] == signed['sha256']
     artifact.write_bytes(b'tampered')
     with pytest.raises(ValueError):
@@ -156,6 +158,15 @@ def test_external_actions_use_major_tags():
         for action in re.findall(r'\buses:\s*([^\s#]+)', file.read_text()):
             if not action.startswith(('./', 'prtmax/runall/')):
                 assert re.fullmatch(r'[^@]+@v[1-9]\d*', action), (file, action)
+
+
+@pytest.mark.parametrize('content_type', [None, 'application/octet-stream'])
+def test_presigned_headers(content_type):
+    handler = mercury_client.PresignedHTTPS()
+    mercury_client.build_opener(handler)
+    headers = {'Content-Type': content_type} if content_type else {}
+    request = mercury_client.Request('https://storage.example/file', data=b'file', method='PUT', headers=headers)
+    assert handler.https_request(request).get_header('Content-type') == content_type
 
 
 def test_workflows():

@@ -3,8 +3,11 @@ description: Install pinned dependencies in an isolated environment
 runs:
   using: composite
   steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.14'
     - shell: bash
       run: |
-        python3 -m venv "$RUNNER_TEMP/executor"
+        python3 -m venv --clear "$RUNNER_TEMP/executor"
         "$RUNNER_TEMP/executor/bin/python3" -m pip install --only-binary=:all: --require-hashes -r requirements.txt
         echo "$RUNNER_TEMP/executor/bin" >> "$GITHUB_PATH"
