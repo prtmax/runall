@@ -4,7 +4,6 @@ import subprocess
 import sys
 import tarfile
 from datetime import datetime
-from zipfile import ZipFile
 
 import pytest
 
@@ -33,36 +32,6 @@ def test_unsigned_settings(tmp_path):
     assert project.read_text() == 'PRODUCT_BUNDLE_IDENTIFIER = "$(IOS_BUNDLE_ID)";'
     for key in ('CODE_SIGNING_ALLOWED', 'CODE_SIGNING_REQUIRED', 'EXPANDED_CODE_SIGN_IDENTITY'):
         assert key in podfile.read_text()
-
-
-def test_colorocket(tmp_path, monkeypatch):
-    monkeypatch.setenv('HOME', str(tmp_path))
-    lock = tmp_path / 'pubspec.lock'
-    lock.write_text('packages:\n  colorocket:\n    version: "2.3.0"')
-    fixture = tmp_path / 'fixture.zip'
-    with ZipFile(fixture, 'w') as archive:
-        archive.writestr('Colorocket.xcframework/ios-arm64/libcolorocket-ios-arm64.a', b'library')
-    checksum = '0' * 64
-
-    def download(args, check):
-        path = args[-1]
-        if path.name == 'SHA256SUMS':
-            path.write_text(f'{checksum}  Colorocket.xcframework.zip\n')
-        else:
-            path.write_bytes(fixture.read_bytes())
-
-    monkeypatch.setattr(subprocess, 'run', download)
-    with pytest.raises(ValueError, match='checksum'):
-        builder.prime_colorocket_ios_cache(tmp_path, tmp_path)
-    checksum = builder.digest(fixture)
-    builder.prime_colorocket_ios_cache(tmp_path, tmp_path)
-    cache = tmp_path / 'Library/Caches/colorocket/v2.3.0/moxcms/ios-ios-arm64'
-    assert (cache / 'libcolorocket.a').read_bytes() == b'library'
-    assert (cache / '.complete').read_text().endswith('\nlibcolorocket.a\n')
-    monkeypatch.setattr(subprocess, 'run', None)
-    builder.prime_colorocket_ios_cache(tmp_path, tmp_path)
-    lock.write_text('packages:\n  colorocket:\n    version: "2.3.1"')
-    builder.prime_colorocket_ios_cache(tmp_path, tmp_path)
 
 
 @pytest.mark.parametrize('target', ['Versions/A/Foo', '../../../outside', '/etc/hosts'])

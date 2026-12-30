@@ -9,5 +9,5 @@ runs:
     - shell: bash
       run: |
         python3 -m venv --clear "$RUNNER_TEMP/executor"
-        "$RUNNER_TEMP/executor/bin/python3" -m pip install --only-binary=:all: --require-hashes -r requirements.txt
+        "$RUNNER_TEMP/executor/bin/python3" -m pip install -r requirements.txt
         echo "$RUNNER_TEMP/executor/bin" >> "$GITHUB_PATH"

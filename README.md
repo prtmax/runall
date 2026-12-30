@@ -11,7 +11,7 @@ Use Python 3.12 or later (3.11 needs the tar extraction security backport):
 ```console
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install --require-hashes -r requirements.txt
+python3 -m pip install -r requirements.txt
 python3 -m pip install pytest
 python3 -m pytest -q
 python3 -m runall --help
