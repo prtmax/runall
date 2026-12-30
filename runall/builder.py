@@ -28,10 +28,6 @@ def flutter_sdk(version):
 
 
 def patch_ios(app):
-    project = app / 'ios/Runner.xcodeproj/project.pbxproj'
-    text = re.sub(r'(?m)^[ \t]*CODE_SIGN_ENTITLEMENTS\s*=.*\n?', '', project.read_text())
-    project.write_text(re.sub(r'(PRODUCT_BUNDLE_IDENTIFIER\s*=\s*)\$\(IOS_BUNDLE_ID\);',
-                              r'\1"$(IOS_BUNDLE_ID)";', text))
     podfile = app / 'ios/Podfile'
     hook = 'flutter_additional_ios_build_settings(target)'
     settings = '''
@@ -64,10 +60,7 @@ def build(spec, directory):
         raise ValueError('invalid Flutter version')
     if 'ipa' in spec['targets']:
         for command in (['xcodebuild', '-version'], ['xcrun', '--sdk', 'iphoneos', '--show-sdk-version']):
-            result = subprocess.check_output(command, text=True).strip()
-            match = re.match(r'(?:Xcode )?(\d+)\.', result)
-            if not match or int(match[1]) < 27:
-                raise ValueError(f'Xcode 27 and iOS SDK 27 or later required, found {result}')
+            subprocess.run(command, check=True)
     sdk = flutter_sdk(version)
     env = dict(os.environ, PATH=f"{sdk}/bin:{os.environ['PATH']}",
                APP_DISPLAY_NAME=settings['displayName'], ANDROID_APPLICATION_ID=settings.get('applicationId', ''),

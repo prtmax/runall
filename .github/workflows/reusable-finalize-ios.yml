@@ -6,10 +6,6 @@ on:
       build_run_id:
         required: true
         type: string
-      upstream_result:
-        required: false
-        type: string
-        default: ''
     secrets:
       COSMOS_BUILD_AUTH_EXCHANGE_URL:
         required: true
@@ -37,7 +33,6 @@ jobs:
         with:
           repository: prtmax/runall
           persist-credentials: false
-      - uses: ./.github/actions/python
       - uses: actions/download-artifact@v8
         with:
           name: prepared-runs

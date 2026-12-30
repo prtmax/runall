@@ -1,12 +1,8 @@
-import hashlib
 import plistlib
 import re
 import shutil
 import subprocess
 from pathlib import Path
-from zipfile import ZipFile
-
-from .uploader import digest
 
 
 def binary(bundle):
@@ -79,11 +75,3 @@ def prepare(run, runner, directory):
         support = directory / 'SwiftSupport/iphoneos'
         support.mkdir(parents=True, exist_ok=True)
         stage(run, root, library, support / library.name)
-
-
-def verify(output, directory):
-    with ZipFile(output) as archive:
-        for library in (directory / 'SwiftSupport/iphoneos').glob('*.dylib'):
-            with archive.open(library.relative_to(directory).as_posix()) as stream:
-                if hashlib.file_digest(stream, 'sha256').hexdigest() != digest(library):
-                    raise ValueError(f'invalid SwiftSupport entry: {library.name}')

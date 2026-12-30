@@ -9,11 +9,7 @@ and stage ref `refs/heads/main` in Mercury before switching workflows.
 Use Python 3.12 or later (3.11 needs the tar extraction security backport):
 
 ```console
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r requirements.txt
-python3 -m pip install pytest
-python3 -m pytest -q
+python3 -m unittest discover -s tests
 python3 -m runall --help
 ```
 
@@ -23,7 +19,7 @@ For standard Mercury exchanges ending in `/internal/build-auth/exchange`, all
 run requests use the same authenticated server and its sibling `/internal/build-runs`
 route. Custom exchange paths use the explicitly configured endpoint URLs.
 
-- `prepare` exchanges GitHub OIDC per run, checks immutable specs and resources,
+- `prepare` exchanges GitHub OIDC per run, checks run IDs, targets and resource hashes,
   and resolves only `prtmax/orion`. `latest` prefers `v<versionName>` then main;
   explicit branches, tags and commit IDs are supported. Only this stage receives
   `COSMOS_BUILD_REPOSITORY_TOKEN`. Source archives are shared by resolved SHA.
@@ -39,6 +35,3 @@ route. Custom exchange paths use the explicitly configured endpoint URLs.
   only `uploadId` and ordered `parts`. An unsuccessful upload aborts the session.
 - `report --phase finalize --status failed --message 'Upload failed'` sends a
   failure event. Workflows also invoke it when an upstream artifact is missing.
-
-`runall/schema` contains the frozen Dalim v4 and Runtime payload schemas. The
-golden spec in `tests/build-v4.json` exercises the cross-repository contract.

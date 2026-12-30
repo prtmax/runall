@@ -3,6 +3,9 @@ name: Cosmos build sign-ios
 on:
   workflow_call:
     inputs:
+      macos_runner:
+        type: string
+        default: xcode-27
       build_run_id:
         required: true
         type: string
@@ -20,7 +23,7 @@ permissions:
 
 jobs:
   sign-ios:
-    runs-on: xcode-27
+    runs-on: ${{ inputs.macos_runner }}
     timeout-minutes: 25
     env:
       BUILD_RUN_ID: ${{ inputs.build_run_id }}
@@ -33,7 +36,6 @@ jobs:
         with:
           repository: prtmax/runall
           persist-credentials: false
-      - uses: ./.github/actions/python
       - uses: actions/download-artifact@v8
         with:
           name: prepared-runs

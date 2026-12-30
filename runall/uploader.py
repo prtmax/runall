@@ -100,7 +100,7 @@ def upload(client, path, metadata):
 
     try:
         count = grant['partCount']
-        if grant['partSize'] != PART_SIZE or count != (size + PART_SIZE - 1) // PART_SIZE or count > 32:
+        if grant['partSize'] != PART_SIZE or count != (size + PART_SIZE - 1) // PART_SIZE:
             raise ValueError('invalid multipart grant')
         with ThreadPoolExecutor(max_workers=3) as pool:
             parts = list(pool.map(part, range(1, count + 1)))
